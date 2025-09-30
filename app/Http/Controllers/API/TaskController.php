@@ -10,8 +10,9 @@ use App\Models\Task;
 use App\Models\Tag;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
- /**
+/**
  * @OA\Get(
  *     path="/api/tasks",
  *     summary="Get list of tasks",
@@ -42,27 +43,27 @@ use Illuminate\Http\Request;
  */
 class TaskController extends Controller
 {
-        use ApiResponse;
+    use ApiResponse;
 
     // 📌 Get all tasks
-public function index(Request $request)
-{
-    $tasks = Task::search($request->search)
-        ->completed($request->is_completed)
-        ->withTags($request->tags)
-        ->sortByColumn($request->sort_by, $request->sort_order ?? 'desc')
-        ->paginate($request->per_page ?? 10);
+    public function index(Request $request)
+    {
+        $tasks = Task::search($request->search)
+            ->completed($request->is_completed)
+            ->withTags($request->tags)
+            ->sortByColumn($request->sort_by, $request->sort_order ?? 'desc')
+            ->paginate($request->per_page ?? 10);
 
-    return $this->successResponse([
-        'data' => TaskResource::collection($tasks),
-        'meta' => [
-            'current_page' => $tasks->currentPage(),
-            'per_page' => $tasks->perPage(),
-            'total' => $tasks->total(),
-            'last_page' => $tasks->lastPage(),
-        ]
-    ], 'Tasks retrieved successfully');
-}
+        return $this->successResponse([
+            'data' => TaskResource::collection($tasks),
+            'meta' => [
+                'current_page' => $tasks->currentPage(),
+                'per_page' => $tasks->perPage(),
+                'total' => $tasks->total(),
+                'last_page' => $tasks->lastPage(),
+            ]
+        ], 'Tasks retrieved successfully');
+    }
 
 
     // 📌 Get single task
@@ -72,37 +73,28 @@ public function index(Request $request)
         return response()->json($task);
     }
 
-    // 📌 Create new task
-    // public function store(TaskRequest $request)
-    // {
-    //     $task = Task::create($request->validated());
-
-    //     // Attach tags if provided
-    //     if ($request->has('tags')) {
-    //         $task->tags()->sync($request->input('tags'));
-    //     }
-
-    //     event(new TaskCreated($task));
-
-
-    //     return response()->json($task->load(['notes', 'tags']), 201);
-    // }
-
     public function store(TaskRequest $request)
-{
-    $task = Task::create([
-        ...$request->validated(),
-        'user_id' => auth()->id(), // ربط المستخدم الحالي
-    ]);
+    {
+        DB::transaction(function () use ($request) {
+            $task = Task::create([
+                ...$request->validated(),
+                'user_id' => auth()->id(),
+            ]);
 
-    if ($request->has('tags')) {
-        $task->tags()->sync($request->input('tags'));
+            if ($request->has('tags')) {
+                $task->tags()->sync($request->input('tags'));
+            }
+
+            event(new TaskCreated($task));
+
+            // return response()->json($task->load(['notes', 'tags']), 201);
+            return response()->json([
+                'id' => $task->id,
+                'title' => $task->title,
+                'tags' => $task->tags->pluck('name'),
+            ], 201);
+        });
     }
-
-    event(new TaskCreated($task));
-
-    return response()->json($task->load(['notes', 'tags']), 201);
-}
 
 
     // 📌 Update existing task
@@ -128,74 +120,73 @@ public function index(Request $request)
 
 
     // Restore Task
-public function restore($id)
-{
-    $task = Task::withTrashed()->find($id);
+    public function restore($id)
+    {
+        $task = Task::withTrashed()->find($id);
 
-    if (!$task) {
-        return $this->errorResponse('Task not found', 404);
+        if (!$task) {
+            return $this->errorResponse('Task not found', 404);
+        }
+
+        $task->restore();
+
+        return $this->successResponse(new TaskResource($task), 'Task restored successfully');
     }
 
-    $task->restore();
+    // Force Delete Task
+    public function forceDelete($id)
+    {
+        $task = Task::withTrashed()->find($id);
 
-    return $this->successResponse(new TaskResource($task), 'Task restored successfully');
-}
+        if (!$task) {
+            return $this->errorResponse('Task not found', 404);
+        }
 
-// Force Delete Task
-public function forceDelete($id)
-{
-    $task = Task::withTrashed()->find($id);
+        $task->forceDelete();
 
-    if (!$task) {
-        return $this->errorResponse('Task not found', 404);
+        return $this->successResponse(null, 'Task permanently deleted');
     }
 
-    $task->forceDelete();
-
-    return $this->successResponse(null, 'Task permanently deleted');
-}
 
 
+    public function assignUsers(Request $request, Task $task)
+    {
 
-public function assignUsers(Request $request , Task $task  ){
+        if ($task->user_id !== auth()->id()) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
 
-    if ($task->user_id !== auth()->id()) {
-         return response()->json(['message' => 'Unauthorized'], 403);
+        $validated = $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'exists:users,id',
+        ]);
+
+        $task->assignees()->syncWithoutDetaching($validated['user_ids']);
+
+
+        return response()->json([
+            'message' => 'Users assigned successfully',
+            'assignees' => $task->assignees,
+        ]);
     }
 
-    $validated = $request->validate([
-        'user_ids' => 'required|array',
-        'user_ids.*' => 'exists:users,id',
-    ]);
 
-    $task->assignees()->syncWithoutDetaching($validated['user_ids']);
+    public function respondToTask(Request $request, Task $task)
+    {
+        $request->validate([
+            'status' => 'required|in:accepted,rejected',
+        ]);
 
+        $user = auth()->user();
 
-    return response()->json([
-        'message' => 'Users assigned successfully',
-        'assignees' => $task->assignees,
-    ]);
+        if (! $task->assignees->contains($user->id)) {
+            return response()->json(['error' => 'You are not assigned to this task'], 403);
+        }
 
-}
+        $task->assignees()->updateExistingPivot($user->id, [
+            'status' => $request->status
+        ]);
 
-
-public function respondToTask(Request $request, Task $task)
-{
-    $request->validate([
-        'status' => 'required|in:accepted,rejected',
-    ]);
-
-    $user = auth()->user();
-
-    if (! $task->assignees->contains($user->id)) {
-        return response()->json(['error' => 'You are not assigned to this task'], 403);
+        return response()->json(['message' => "Task {$request->status} successfully"]);
     }
-
-    $task->assignees()->updateExistingPivot($user->id, [
-        'status' => $request->status
-    ]);
-
-    return response()->json(['message' => "Task {$request->status} successfully"]);
-}
-
 }

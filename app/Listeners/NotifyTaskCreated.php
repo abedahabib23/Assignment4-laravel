@@ -7,7 +7,7 @@ use App\Notifications\TaskCreatedNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
-class NotifyTaskCreated
+class NotifyTaskCreated implements ShouldQueue
 {
     /**
      * Create the event listener.

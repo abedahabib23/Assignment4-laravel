@@ -98,4 +98,10 @@ public function assignedTasks()
     return $this->belongsToMany(Task::class, 'task_user')->withPivot('status')
                 ->withTimestamps();
 }
+
+
+//    public function notes()
+//     {
+//         return $this->hasMany(Note::class);
+//     }
 }

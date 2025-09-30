@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\API\Admin\UserPdfController;
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\NoteController;
 use App\Http\Controllers\Api\NotificationController;
@@ -50,7 +51,7 @@ Route::apiResource('tags', TagController::class);
 
 
 
-
+Route::middleware('throttle:5,1')->group(function () {
 // Tasks
 Route::apiResource('tasks', TaskController::class);
 Route::post('tasks/{id}/restore', [TaskController::class, 'restore']);
@@ -59,7 +60,7 @@ Route::post('/tasks/{task}/assign', [TaskController::class, 'assignUsers'])
     ->middleware('auth:api');
 Route::post('/tasks/{task}/respond', [TaskController::class, 'respondToTask']);
 
-
+});
 
 
  // Notifications
@@ -69,6 +70,9 @@ Route::post('/tasks/{task}/respond', [TaskController::class, 'respondToTask']);
     Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
 
 
+
+// Generate PDF for User (Admin Only)
+    Route::get('admin/users/{user}/file', [UserPdfController::class, 'generate']);
 });
 
 
