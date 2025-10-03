@@ -27,8 +27,13 @@ class UserController extends Controller
 
     public function index()
     {
-        $users = User::with('roles')->get();
-        return $this->successResponse($users, 'Users retrieved successfully');
+
+            $users = User::all();
+    return response()->json($users);
+        // $users = User::with('roles')->get();
+
+        // dd($users);
+        // return $this->successResponse($users, 'Users retrieved successfully');
     }
 
     public function show(User $user)

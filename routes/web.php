@@ -16,7 +16,36 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/', [App\Http\Controllers\Controller::class, 'showNotifications'])->middleware('auth:web');
 
+Route::get('/users', function () {
+    return view('users.index');
+});
 
+Route::get('/tasks', function () {
+    return view('tasks.index');
+});
+
+Route::get('/roles', function () {
+    return view('roles.index');
+});
+
+Route::get('/charts', function () {
+    return view('admin.charts');
+});
+
+
+
+
+// User Dashboard
+
+
+Route::get('/user-dashboard', function () {
+    return view('user.index');
+});
+
+
+Route::get('test' , function(){
+    return view('notifications');
+});
 
 // Done
 
@@ -31,15 +60,12 @@ Route::get('/', [App\Http\Controllers\Controller::class, 'showNotifications'])->
 
 // ==========================================================================
 
-// Working on it
-
-
 
 // live traking for task (compleated or not)
-// make the blade for task , notes 
+// make the blade for task , notes
 // dashboard for admin
+
 // aws for files
-// Testing & Quality
 // Charts
 // gernerate excel for all users
 
@@ -50,4 +76,6 @@ Route::get('/', [App\Http\Controllers\Controller::class, 'showNotifications'])->
 
 
 // email
+// Testing & Quality
+
 

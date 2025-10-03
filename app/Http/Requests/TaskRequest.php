@@ -22,9 +22,11 @@ class TaskRequest extends FormRequest
     public function rules(): array
     {
           return [
-            'title' => 'required|string|max:255',
+            // 'title' => 'required|string|max:255',
+            'title' => 'sometimes|string|max:255', // ✅ بدل required
+
             'description' => 'nullable|string',
-            'is_completed' => 'boolean',
+            'is_completed' => 'sometimes|boolean',
             'tags' => 'array|nullable',
             'tags.*' => 'exists:tags,id',
         ];
