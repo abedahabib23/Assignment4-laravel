@@ -46,24 +46,53 @@ class TaskController extends Controller
     use ApiResponse;
 
     // 📌 Get all tasks
-    public function index(Request $request)
-    {
-        $tasks = Task::search($request->search)
-            ->completed($request->is_completed)
-            ->withTags($request->tags)
-            ->sortByColumn($request->sort_by, $request->sort_order ?? 'desc')
-            ->paginate($request->per_page ?? 10);
+    // public function index(Request $request)
+    // {
+    //     $tasks = Task::search($request->search)
+    //         ->completed($request->is_completed)
+    //         ->withTags($request->tags)
+    //         ->sortByColumn($request->sort_by, $request->sort_order ?? 'desc')
+    //         ->paginate($request->per_page ?? 10);
 
-        return $this->successResponse([
-            'data' => TaskResource::collection($tasks),
-            'meta' => [
-                'current_page' => $tasks->currentPage(),
-                'per_page' => $tasks->perPage(),
-                'total' => $tasks->total(),
-                'last_page' => $tasks->lastPage(),
-            ]
-        ], 'Tasks retrieved successfully');
+    //     return $this->successResponse([
+    //         'data' => TaskResource::collection($tasks),
+    //         'meta' => [
+    //             'current_page' => $tasks->currentPage(),
+    //             'per_page' => $tasks->perPage(),
+    //             'total' => $tasks->total(),
+    //             'last_page' => $tasks->lastPage(),
+    //         ]
+    //     ], 'Tasks retrieved successfully');
+    // }
+
+    public function index(Request $request)
+{
+    $tasksQuery = Task::query();
+
+    // Search, filter, sort
+    $tasksQuery->search($request->search)
+               ->completed($request->is_completed)
+               ->withTags($request->tags)
+               ->sortByColumn($request->sort_by, $request->sort_order ?? 'desc');
+
+    // Filter by user_id if provided (teacher)
+    if ($request->filled('user_id')) {
+        $tasksQuery->where('user_id', $request->user_id);
     }
+
+    $tasks = $tasksQuery->paginate($request->per_page ?? 10);
+
+    return $this->successResponse([
+        'data' => TaskResource::collection($tasks),
+        'meta' => [
+            'current_page' => $tasks->currentPage(),
+            'per_page' => $tasks->perPage(),
+            'total' => $tasks->total(),
+            'last_page' => $tasks->lastPage(),
+        ]
+    ], 'Tasks retrieved successfully');
+}
+
 
 
     // 📌 Get single task

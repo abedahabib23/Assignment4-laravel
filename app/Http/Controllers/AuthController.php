@@ -14,22 +14,36 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request)
-    {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
+public function login(Request $request)
+{
+    $credentials = $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
 
-        if (Auth::guard('web')->attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect()->intended('/dashboard');
+    if (Auth::guard('web')->attempt($credentials)) {
+        $request->session()->regenerate();
+
+        $user = Auth::user();
+        $role = $user->role->value;
+        // Redirect based on user role
+        switch ($role) {
+            case 'admin':
+                return redirect()->route('analytics');
+            case 'teacher':
+                return redirect()->route('tasks.index');
+            case 'customer':
+                return redirect()->route('dashboard');
+            default:
+                return redirect()->route('dashboard');
         }
-
-        return back()->withErrors([
-            'email' => 'These credentials do not match our records.',
-        ]);
     }
+
+    return back()->withErrors([
+        'email' => 'These credentials do not match our records.',
+    ])->onlyInput('email');
+}
+
 
     public function showRegisterForm()
     {
@@ -62,6 +76,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login');
+        return redirect('/');
     }
 }
