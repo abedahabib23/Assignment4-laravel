@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Web\AdminController;
+use App\Http\Controllers\Web\NoteController;
 use App\Http\Controllers\Web\RoleController;
+use App\Http\Controllers\Web\TagController;
 use App\Http\Controllers\Web\TaskController;
 use App\Http\Controllers\Web\UserDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -84,11 +86,30 @@ Route::middleware(['auth'])->group(function () {
 
 
 
+Route::resource('notes', NoteController::class);
+
+Route::get('/admin/users', [AdminController::class, 'showAllUsers'])->name('users.index');
+
+Route::get('/admin/users/export', [AdminController::class, 'export'])->name('users.export');
 
 
 
 
 
+
+
+
+Route::resource('tags', TagController::class);
+
+
+
+
+
+// Notification routes
+    Route::get('/notifications/{notification}/read', [UserDashboardController::class, 'markAsRead'])
+        ->name('notifications.read');
+    Route::post('/notifications/mark-all-read', [UserDashboardController::class, 'markAllAsRead'])
+        ->name('notifications.markAllRead');
 
 
 
@@ -135,24 +156,23 @@ Route::get('/' , function(){
 // make the blade for task
 // dashboard for admin
 
+// make blade for notes , tags
+
+// make excel file in admin dashboard
+
+// when assign user to task send notification
+// show notifications in dialog in user-dashboard
+
+// Charts
+
+
 // ==========================================================================
 
 
 // live traking for task (compleated or not)
-// make blade for notes , tags
-// make excel file in admin dashboard
-// when assign user to task send notification
-// show notifications in dialog in user-dashboard
-
-
-
-// make invitation link for task ---- maby
-
-
 
 
 // aws for files
-// Charts
 
 
 // ==========================================================================

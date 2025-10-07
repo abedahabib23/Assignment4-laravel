@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Exports\UsersExport;
 use App\Http\Controllers\Controller;
 use App\Models\Task;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AdminController extends Controller
 {
@@ -106,6 +109,9 @@ class AdminController extends Controller
             }
         }
 
+
+        $customers = User::where('role', 'customer')->get();
+
         arsort($tagCounts);
         $topTags = array_slice($tagCounts, 0, 10, true);
 
@@ -121,7 +127,8 @@ class AdminController extends Controller
             'priorityData',
             'timelineData',
             'completionByPriority',
-            'topTags'
+            'topTags',
+            'customers'
         ));
     }
 
@@ -140,5 +147,16 @@ class AdminController extends Controller
 
         $completed = $priorityTasks->where('is_completed', 1)->count();
         return round(($completed / $priorityTasks->count()) * 100);
+    }
+
+
+    public function showAllusers(){
+          $users = User::latest()->paginate(10);
+        return view('users.index', compact('users'));
+    }
+
+       public function export()
+    {
+        return Excel::download(new UsersExport(), 'users.xlsx');
     }
 }

@@ -33,6 +33,184 @@
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
 
+    /* Notification Dropdown Styles */
+    .notification-dropdown {
+        position: relative;
+    }
+
+    .notification-btn {
+        position: relative;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .notification-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: var(--danger);
+        color: white;
+        border-radius: 50%;
+        width: 22px;
+        height: 22px;
+        font-size: 0.7rem;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid white;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .notification-dropdown-menu {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        width: 380px;
+        max-height: 500px;
+        overflow: hidden;
+        z-index: 1000;
+        display: none;
+    }
+
+    .notification-dropdown-menu.show {
+        display: block;
+        animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .notification-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--gray-200);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--gray-50);
+    }
+
+    .notification-header h6 {
+        margin: 0;
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+
+    .mark-all-read {
+        font-size: 0.75rem;
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .mark-all-read:hover {
+        text-decoration: underline;
+    }
+
+    .notification-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .notification-item {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--gray-200);
+        cursor: pointer;
+        transition: background-color 0.2s;
+        display: flex;
+        gap: 1rem;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .notification-item:hover {
+        background-color: var(--gray-50);
+    }
+
+    .notification-item.unread {
+        background-color: #eff6ff;
+    }
+
+    .notification-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-title {
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 0.25rem;
+        font-size: 0.875rem;
+    }
+
+    .notification-message {
+        font-size: 0.8rem;
+        color: var(--gray-600);
+        margin-bottom: 0.25rem;
+    }
+
+    .notification-time {
+        font-size: 0.7rem;
+        color: var(--gray-600);
+    }
+
+    .notification-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--primary);
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 6px;
+    }
+
+    .notification-empty {
+        padding: 3rem 1rem;
+        text-align: center;
+        color: var(--gray-600);
+    }
+
+    .notification-empty i {
+        font-size: 3rem;
+        opacity: 0.3;
+        margin-bottom: 1rem;
+    }
+
+    /* Stats Cards */
     .stats-card {
         background: white;
         border-radius: 0.75rem;
@@ -72,59 +250,19 @@
         margin-top: 0.25rem;
     }
 
-    .dashboard-card {
+    .assigned-task-card {
         background: white;
         border-radius: 0.75rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        overflow: hidden;
-        margin-bottom: 1.5rem;
+        border-left: 4px solid var(--primary);
+        transition: all 0.2s;
     }
 
-    .card-header {
-        padding: 1.25rem 1.5rem;
-        border-bottom: 1px solid var(--gray-200);
-        display: flex;
-        justify-content: between;
-        align-items: center;
-        background: white;
-    }
-
-    .card-header h5 {
-        margin: 0;
-        font-size: 1.125rem;
-        font-weight: 600;
-        color: var(--gray-900);
-    }
-
-    .card-body {
-        padding: 0;
-    }
-
-    .task-item {
-        padding: 1rem 1.5rem;
-        border-bottom: 1px solid var(--gray-200);
-        transition: background-color 0.2s;
-    }
-
-    .task-item:last-child {
-        border-bottom: none;
-    }
-
-    .task-item:hover {
-        background-color: var(--gray-50);
-    }
-
-    .task-item.completed {
-        opacity: 0.6;
-    }
-
-    .task-item.completed .task-title {
-        text-decoration: line-through;
-    }
-
-    .task-item.overdue {
-        background-color: #fef2f2;
-        border-left: 3px solid var(--danger);
+    .assigned-task-card:hover {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transform: translateX(2px);
     }
 
     .task-title {
@@ -147,82 +285,22 @@
         color: var(--gray-600);
     }
 
-    .compact-task-item {
-        padding: 0.75rem 1.5rem;
-        border-bottom: 1px solid var(--gray-200);
-        transition: background-color 0.2s;
-    }
-
-    .compact-task-item:last-child {
-        border-bottom: none;
-    }
-
-    .compact-task-item:hover {
-        background-color: var(--gray-50);
-    }
-
-    .compact-task-title {
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: var(--gray-900);
-    }
-
-    .activity-item {
+    .task-actions {
         display: flex;
+        gap: 0.5rem;
         align-items: center;
-        gap: 1rem;
-        padding: 1rem 1.5rem;
-        border-bottom: 1px solid var(--gray-200);
+        flex-wrap: wrap;
     }
 
-    .activity-item:last-child {
-        border-bottom: none;
+    .task-actions form {
+        margin: 0;
     }
 
-    .activity-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        flex-shrink: 0;
-    }
-
-    .activity-content {
-        flex-grow: 1;
-    }
-
-    .activity-title {
-        font-weight: 500;
-        color: var(--gray-900);
-        font-size: 0.875rem;
-    }
-
-    .activity-time {
+    .badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
         font-size: 0.75rem;
-        color: var(--gray-600);
-    }
-
-    .empty-message {
-        text-align: center;
-        padding: 3rem 1rem;
-        color: var(--gray-600);
-    }
-
-    .empty-message i {
-        font-size: 3rem;
-        opacity: 0.3;
-        margin-bottom: 1rem;
-        display: block;
-    }
-
-    .checkbox-wrapper input[type="checkbox"] {
-        width: 1.25rem;
-        height: 1.25rem;
-        cursor: pointer;
-        accent-color: var(--success);
+        font-weight: 500;
     }
 
     .bg-primary { background-color: var(--primary) !important; }
@@ -235,60 +313,23 @@
     .text-warning { color: var(--warning) !important; }
     .text-danger { color: var(--danger) !important; }
 
-    .badge {
-        padding: 0.25rem 0.5rem;
-        border-radius: 0.25rem;
-        font-size: 0.75rem;
-        font-weight: 500;
+    @keyframes slideInRight {
+        from { transform: translateX(400px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
     }
-
-    .assigned-task-card {
-        background: white;
-        border-radius: 0.75rem;
-        padding: 1.5rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        border-left: 4px solid var(--primary);
-        transition: all 0.2s;
-    }
-
-    .assigned-task-card:hover {
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        transform: translateX(2px);
-    }
-
-    .assignee-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.375rem 0.75rem;
-        background-color: #f3f4f6;
-        border-radius: 0.5rem;
-        font-size: 0.875rem;
-        color: #374151;
-    }
-
-    .task-actions {
-        display: flex;
-        gap: 0.5rem;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-
-    .task-actions form {
-        margin: 0;
+    @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(400px); opacity: 0; }
     }
 
     @media (max-width: 768px) {
+        .notification-dropdown-menu {
+            width: 320px;
+            right: -60px;
+        }
+
         .stats-number {
             font-size: 1.5rem;
-        }
-
-        .page-header h1 {
-            font-size: 1.5rem;
-        }
-
-        .card-header h5 {
-            font-size: 1rem;
         }
     }
 </style>
@@ -303,24 +344,68 @@
                 <h1 class="mb-1">Welcome back, {{ $user->name }}! 👋</h1>
                 <p class="mb-0 opacity-75">Here's what's happening with your tasks today</p>
             </div>
-         <div class="d-flex gap-2 mt-2 mt-md-0">
-    <a href="{{ route('dashboard') }}" class="btn btn-light">
-        <i class="fas fa-sync-alt me-2"></i>Refresh
-    </a>
-<button type="submit" class="btn btn-outline-primary d-flex align-items-center px-3 py-2 shadow-sm rounded-pill">
-    <i class="fas fa-bell me-2"></i>
-    <span>Notifications</span>
-</button>
+            <div class="d-flex gap-2 mt-2 mt-md-0">
+                <a href="{{ route('dashboard') }}" class="btn btn-light">
+                    <i class="fas fa-sync-alt me-2"></i>Refresh
+                </a>
 
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit" class="btn btn-outline-danger">
-            <i class="fas fa-sign-out-alt me-2"></i>Logout
-        </button>
-    </form>
+                <!-- Notification Dropdown -->
+                <div class="notification-dropdown">
+                    <button type="button" class="notification-btn" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        @if($unreadCount > 0)
+                            <span class="notification-badge" id="notificationBadge">{{ $unreadCount }}</span>
+                        @endif
+                    </button>
 
-</div>
+                    <div class="notification-dropdown-menu" id="notificationDropdown">
+                        <div class="notification-header">
+                            <h6>Notifications</h6>
+                            @if($unreadCount > 0)
+                                <form method="POST" action="{{ route('notifications.markAllRead') }}" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="mark-all-read border-0 bg-transparent">
+                                        Mark all as read
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
 
+                        <div class="notification-list" id="notificationList">
+                            @forelse($notifications as $notification)
+                                <a href="{{ route('notifications.read', $notification->id) }}?redirect={{ urlencode(route('tasks.show', $notification->data['task_id'])) }}"
+                                   class="notification-item {{ is_null($notification->read_at) ? 'unread' : '' }}">
+                                    <div class="notification-icon bg-primary">
+                                        <i class="fas fa-tasks text-white"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <div class="notification-title">{{ $notification->data['title'] }}</div>
+                                        <div class="notification-message">{{ $notification->data['message'] }}</div>
+                                        <div class="notification-time">
+                                            {{ $notification->created_at->diffForHumans() }}
+                                        </div>
+                                    </div>
+                                    @if(is_null($notification->read_at))
+                                        <div class="notification-dot"></div>
+                                    @endif
+                                </a>
+                            @empty
+                                <div class="notification-empty">
+                                    <i class="fas fa-bell-slash"></i>
+                                    <p class="mb-0">No new notifications</p>
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </div>
@@ -471,6 +556,162 @@
             </div>
         </div>
     @endif
-
 </div>
+
+<!-- Laravel Echo & Real-time Notifications -->
+@vite(['resources/js/app.js'])
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Notification Dropdown Toggle
+    const notificationBtn = document.getElementById('notificationBtn');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+
+    if (notificationBtn) {
+        notificationBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            notificationDropdown.classList.toggle('show');
+        });
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (notificationDropdown && !notificationDropdown.contains(e.target) && e.target !== notificationBtn) {
+            notificationDropdown.classList.remove('show');
+        }
+    });
+
+    @auth
+    // Wait for Echo to be ready
+    if (typeof window.Echo !== 'undefined') {
+        console.log('🎯 Laravel Echo is ready!');
+
+        // Listen for private notifications
+        window.Echo.private('users.{{ auth()->id() }}')
+            .notification((notification) => {
+                console.log('🔔 Notification received:', notification);
+
+                // Update badge count
+                updateBadgeCount();
+
+                // Add notification to dropdown
+                addNotificationToDropdown(notification);
+
+                // Show toast notification
+                showToast(notification.title, notification.message);
+
+                // Browser notification
+                if (Notification.permission === 'granted') {
+                    new Notification(notification.title, {
+                        body: notification.message,
+                        icon: '/favicon.ico',
+                        tag: 'task-notification'
+                    });
+                }
+            });
+
+        console.log('✅ Listening on channel: users.{{ auth()->id() }}');
+    } else {
+        console.error('❌ Echo is not defined. Did you run "npm run build"?');
+    }
+
+    // Request browser notification permission
+    if (Notification.permission === 'default') {
+        Notification.requestPermission().then(permission => {
+            console.log('Notification permission:', permission);
+        });
+    }
+    @endauth
+
+    // Helper Functions
+    function updateBadgeCount() {
+        const badge = document.getElementById('notificationBadge');
+        if (badge) {
+            const currentCount = parseInt(badge.textContent);
+            badge.textContent = currentCount + 1;
+        } else {
+            const newBadge = document.createElement('span');
+            newBadge.className = 'notification-badge';
+            newBadge.id = 'notificationBadge';
+            newBadge.textContent = '1';
+            notificationBtn.appendChild(newBadge);
+        }
+    }
+
+    function addNotificationToDropdown(notification) {
+        const notificationList = document.getElementById('notificationList');
+
+        // Remove empty state if exists
+        const emptyState = notificationList.querySelector('.notification-empty');
+        if (emptyState) {
+            emptyState.remove();
+        }
+
+        // Create notification item
+        const notificationItem = document.createElement('a');
+        notificationItem.href = `/tasks/${notification.task_id}`;
+        notificationItem.className = 'notification-item unread';
+        notificationItem.innerHTML = `
+            <div class="notification-icon bg-primary">
+                <i class="fas fa-tasks text-white"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title">${escapeHtml(notification.title)}</div>
+                <div class="notification-message">${escapeHtml(notification.message)}</div>
+                <div class="notification-time">Just now</div>
+            </div>
+            <div class="notification-dot"></div>
+        `;
+
+        // Prepend to list
+        notificationList.insertBefore(notificationItem, notificationList.firstChild);
+
+        // Limit to 5 notifications
+        const items = notificationList.querySelectorAll('.notification-item');
+        if (items.length > 5) {
+            items[items.length - 1].remove();
+        }
+    }
+
+    function showToast(title, message) {
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 9999;
+            max-width: 350px;
+            animation: slideInRight 0.3s ease;
+        `;
+        toast.innerHTML = `
+            <div style="display: flex; align-items: start; gap: 1rem;">
+                <div style="width: 40px; height: 40px; background: #4f46e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <i class="fas fa-tasks" style="color: white;"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; color: #111827; margin-bottom: 0.25rem;">${escapeHtml(title)}</div>
+                    <div style="font-size: 0.875rem; color: #6b7280;">${escapeHtml(message)}</div>
+                </div>
+                <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 1.25rem; padding: 0; line-height: 1;">×</button>
+            </div>
+        `;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.animation = 'slideOutRight 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 5000);
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+});
+</script>
 @endsection

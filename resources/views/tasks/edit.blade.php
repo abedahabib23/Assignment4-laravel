@@ -86,6 +86,25 @@
                             @enderror
                         </div>
 
+
+                        <!-- Tags -->
+                        <div class="mb-3">
+                            <label for="tags" class="form-label">Tags</label>
+                            <select name="tags[]" id="tags" class="form-select @error('tags') is-invalid @enderror" multiple>
+                                @foreach ($tags as $tag)
+                                    <option value="{{ $tag->id }}"
+                                        {{ (collect(old('tags', $task->tags->pluck('id')))->contains($tag->id)) ? 'selected' : '' }}>
+                                        {{ $tag->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <small class="text-muted">Hold <strong>Ctrl</strong> (Windows) or <strong>Cmd</strong> (Mac) to select multiple tags.</small>
+                            @error('tags')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+
                         <!-- Completed Checkbox -->
                         <div class="mb-4">
                             <div class="form-check">

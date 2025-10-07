@@ -21,9 +21,16 @@
                         <i class="fas fa-edit me-2"></i>Edit
                     </a>
                 @endcan
-                <a href="{{ route('tasks.index') }}" class="btn btn-outline-light">
-                    <i class="fas fa-arrow-left me-2"></i>Back
-                </a>
+            @if (in_array(auth()->user()->role->value, ['admin', 'teacher']))
+    <a href="{{ route('tasks.index') }}" class="btn btn-outline-light">
+        <i class="fas fa-arrow-left me-2"></i>Back
+    </a>
+@else
+    <a href="{{ route('dashboard') }}" class="btn btn-outline-light">
+        <i class="fas fa-arrow-left me-2"></i>Back
+    </a>
+@endif
+
             </div>
         </div>
     </div>
@@ -201,6 +208,86 @@
             @endif
         </div>
     </div>
+
+
+   <!-- Notes Section -->
+<div class="col-lg-12 mb-4">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0"><i class="fas fa-sticky-note me-2 text-primary"></i>Notes</h4>
+
+                <!-- Add Note Button -->
+                @auth
+                     @can('create', App\Models\Tag::class)
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addNoteModal">
+            <i class="fas fa-plus me-2"></i>Add Note
+        </button>
+    @endcan
+                @endauth
+            </div>
+
+            <!-- Notes List -->
+            @if($task->notes->count() > 0)
+                @foreach($task->notes as $note)
+                    <div class="border rounded p-3 mb-3 bg-light position-relative">
+                        <p class="mb-2">{{ $note->content }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="far fa-clock me-1"></i>
+                                {{ $note->created_at->diffForHumans() }}
+                            </small>
+
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('notes.edit', $note) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ route('notes.destroy', $note) }}" method="POST" class="d-inline">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Delete this note?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            @else
+                <p class="text-muted text-center my-4">
+                    <i class="fas fa-info-circle me-2"></i>No notes for this task yet.
+                </p>
+            @endif
+        </div>
+    </div>
+</div>
+
+<!-- Add Note Modal -->
+<div class="modal fade" id="addNoteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="{{ route('notes.store') }}" method="POST" class="modal-content">
+            @csrf
+            <input type="hidden" name="task_id" value="{{ $task->id }}">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus me-2 text-primary"></i>Add Note</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="content" class="form-label">Note Content</label>
+                    <textarea name="content" id="content" class="form-control" rows="4" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 </div>
 
 <!-- Delete Confirmation Modal -->

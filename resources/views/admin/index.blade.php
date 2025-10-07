@@ -23,6 +23,14 @@
                     <i class="fas fa-arrow-left me-2"></i>Back to Tasks
                 </a>
 
+                   <a href="{{ route('users.index') }}" class="btn btn-light">
+                    All Users
+                </a>
+
+                  <a href="{{ route('tags.index') }}" class="btn btn-light">
+                    Tags
+                </a>
+
                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
                               @csrf
                               <button type="submit" class="btn btn-outline-custom ms-3">Log Out</button>

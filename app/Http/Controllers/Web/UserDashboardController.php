@@ -78,6 +78,11 @@ class UserDashboardController extends Controller
             'pending' => $pendingTasks
         ];
 
+
+         // Get unread notifications (limit to 5 for dropdown)
+    $notifications = $user->unreadNotifications()->take(5)->get();
+    $unreadCount = $user->unreadNotifications()->count();
+
         return view('user.index', compact(
             'user',
             'totalTasks',
@@ -90,7 +95,9 @@ class UserDashboardController extends Controller
             'highPriorityTasks',
             'recentActivity',
             'assignedTasks',
-            'chartData'
+            'chartData',
+            'notifications',
+            'unreadCount'
         ));
     }
 
@@ -111,4 +118,30 @@ class UserDashboardController extends Controller
         return redirect()->back()
             ->with('success', 'Task status updated successfully');
     }
+
+
+
+
+    // Add method to mark notification as read
+public function markAsRead($notificationId)
+{
+    $notification = Auth::user()
+        ->notifications()
+        ->where('id', $notificationId)
+        ->first();
+
+    if ($notification) {
+        $notification->markAsRead();
+    }
+
+    return redirect()->back();
+}
+
+// Mark all as read
+public function markAllAsRead()
+{
+    Auth::user()->unreadNotifications->markAsRead();
+
+    return redirect()->back()->with('success', 'All notifications marked as read');
+}
 }

@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tag;
 use App\Models\Task;
+use App\Notifications\TaskAssigned;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 
 class TaskController extends Controller
 {
@@ -64,12 +67,18 @@ class TaskController extends Controller
         $pendingTasks = $allTasks->where('is_completed', 0)->count();
         $completionRate = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100) : 0;
 
+
+            // Get unread notifications (limit to 5 for dropdown)
+    $notifications = $user->unreadNotifications()->take(5)->get();
+    $unreadCount = $user->unreadNotifications()->count();
         return view('tasks.index', compact(
             'tasks',
             'totalTasks',
             'completedTasks',
             'pendingTasks',
-            'completionRate'
+            'completionRate',
+            'notifications',
+            'unreadCount'
         ));
     }
 
@@ -79,8 +88,9 @@ class TaskController extends Controller
     public function create()
     {
         $this->authorize('create', Task::class);
+        $tags = Tag::all();
 
-        return view('tasks.create');
+        return view('tasks.create',compact('tags'));
     }
 
     /**
@@ -101,7 +111,8 @@ class TaskController extends Controller
         $validated['user_id'] = Auth::id();
         $validated['is_completed'] = $request->has('is_completed') ? 1 : 0;
 
-        Task::create($validated);
+        $task =  Task::create($validated);
+        $task->tags()->sync($request->tags);
 
         return redirect()->route('tasks.index')
             ->with('success', 'Task created successfully');
@@ -118,6 +129,8 @@ class TaskController extends Controller
         if (Auth::user()->role->value === 'teacher' && $task->user_id !== Auth::id()) {
             abort(403, 'Unauthorized action.');
         }
+         $task->load(['user', 'tags', 'assignees', 'notes']);
+
 
         return view('tasks.show', compact('task'));
     }
@@ -128,13 +141,14 @@ class TaskController extends Controller
     public function edit(Task $task)
     {
                 $this->authorize('update', $task);
+    $tags = Tag::all();
 
         // // Check authorization
         // if (Auth::user()->role === 'teacher' && $task->user_id !== Auth::id()) {
         //     abort(403, 'Unauthorized action.');
         // }
 
-        return view('tasks.edit', compact('task'));
+        return view('tasks.edit', compact('task','tags'));
     }
 
     /**
@@ -160,6 +174,8 @@ class TaskController extends Controller
         $validated['is_completed'] = $request->has('is_completed') ? 1 : 0;
 
         $task->update($validated);
+        $task->tags()->sync($request->tags ?? []);
+
 
         return redirect()->route('tasks.index')
             ->with('success', 'Task updated successfully');
@@ -239,6 +255,11 @@ class TaskController extends Controller
             'user_ids.*' => 'exists:users,id',
         ]);
 
+
+        $previousUserIds = $task->assignees()->pluck('users.id')->toArray();
+        Log::info('Previous User IDs:', $previousUserIds);
+
+
         // Sync users with pending status
         $syncData = [];
         foreach ($validated['user_ids'] as $userId) {
@@ -246,6 +267,38 @@ class TaskController extends Controller
         }
 
         $task->assignees()->sync($syncData);
+
+
+  // Find newly assigned users (users that weren't previously assigned)
+    $newUserIds = array_diff($validated['user_ids'], $previousUserIds);
+    Log::info('New User IDs:', $newUserIds);
+
+    if (!empty($newUserIds)) {
+        // Get the newly assigned users
+        $newUsers = \App\Models\User::whereIn('id', $newUserIds)->get();
+  // Debug: Check if users found
+        // dd([
+        //     'new_users_count' => $newUsers->count(),
+        //     'new_users' => $newUsers->toArray()
+        // ]);
+        // Send notification to each newly assigned user
+        foreach ($newUsers as $user) {
+            $user->notify(new TaskAssigned($task));
+
+
+              // Check immediately after sending
+        // dd([
+        //     'notification_sent_to' => $user->email,
+        //     'queue_connection' => config('queue.default'),
+        //     'notifications_table' => \DB::table('notifications')
+        //         ->where('notifiable_id', $user->id)
+        //         ->orderBy('created_at', 'desc')
+        //         ->first(),
+        //     'jobs_table' => \DB::table('jobs')->count(),
+        // ]);
+        }
+    }
+
 
         return redirect()->route('tasks.show', $task)
             ->with('success', 'Users assigned successfully');
@@ -269,25 +322,60 @@ class TaskController extends Controller
     /**
      * Respond to a task assignment (accept/reject).
      */
+
     public function respondToTask(Request $request, Task $task)
-    {
-        $validated = $request->validate([
-            'status' => 'required|in:accepted,rejected',
-        ]);
+{
+    $validated = $request->validate([
+        'status' => 'required|in:accepted,rejected',
+    ]);
 
-        $user = Auth::user();
+    $user = Auth::user();
 
-        // Check if user is assigned to this task
-        if (!$task->assignees->contains($user->id)) {
-            abort(403, 'You are not assigned to this task');
-        }
-
-        // Update pivot status
-        $task->assignees()->updateExistingPivot($user->id, [
-            'status' => $validated['status']
-        ]);
-
-        return redirect()->back()
-            ->with('success', "Task {$validated['status']} successfully");
+    // Check if user is assigned to this task
+    if (!$task->assignees->contains($user->id)) {
+        abort(403, 'You are not assigned to this task');
     }
+
+    // Update pivot status
+    $task->assignees()->updateExistingPivot($user->id, [
+        'status' => $validated['status']
+    ]);
+
+    // Send notification to task owner
+    $taskOwner = $task->user; // Assuming task has 'user' relationship to owner
+
+    if ($taskOwner) {
+        $taskOwner->notify(new \App\Notifications\TaskResponseNotification(
+            $task,
+            $user,
+            $validated['status']
+        ));
+    }
+
+    $actionText = $validated['status'] === 'accepted' ? 'accepted' : 'rejected';
+
+    return redirect()->back()
+        ->with('success', "Task {$actionText} successfully");
+}
+    // public function respondToTask(Request $request, Task $task)
+    // {
+    //     $validated = $request->validate([
+    //         'status' => 'required|in:accepted,rejected',
+    //     ]);
+
+    //     $user = Auth::user();
+
+    //     // Check if user is assigned to this task
+    //     if (!$task->assignees->contains($user->id)) {
+    //         abort(403, 'You are not assigned to this task');
+    //     }
+
+    //     // Update pivot status
+    //     $task->assignees()->updateExistingPivot($user->id, [
+    //         'status' => $validated['status']
+    //     ]);
+
+    //     return redirect()->back()
+    //         ->with('success', "Task {$validated['status']} successfully");
+    // }
 }

@@ -20,6 +20,12 @@
     <!-- Common Styles -->
     @include('layouts.styles')
 
+        {{-- @vite(['resources/css/app.css', 'resources/js/app.js']) --}}
+@vite(['resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+
+
     <!-- Page Specific Styles -->
     @yield('styles')
 </head>
