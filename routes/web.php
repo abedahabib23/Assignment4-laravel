@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\TaskController;
 use App\Http\Controllers\Web\UserDashboardController;
 use App\Mail\VerifyEmailReminder;
 use App\Models\User;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,27 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 
+
+// Must be inside auth middleware
+Route::middleware(['auth'])->group(function () {
+
+    // Show verification notice
+    Route::get('/email/verify', function () {
+        return view('auth.verify-email'); // create this view
+    })->name('verification.notice');
+
+    // Handle verification
+    Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+        $request->fulfill(); // Marks email as verified
+        return redirect('/home'); // or wherever you want
+    })->middleware(['signed'])->name('verification.verify');
+
+    // Resend verification
+    Route::post('/email/verification-notification', function (Request $request) {
+        $request->user()->sendEmailVerificationNotification();
+        return back()->with('message', 'Verification link sent!');
+    })->name('verification.send');
+});
 
 // Route::get('/', [App\Http\Controllers\Controller::class, 'showNotifications'])->middleware('auth:web');
 
