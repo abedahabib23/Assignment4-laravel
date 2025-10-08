@@ -10,6 +10,7 @@ use App\Http\Controllers\API\TagController;
 use App\Http\Controllers\API\TagsController;
 use App\Http\Controllers\API\TaskController;
 use App\Http\Controllers\API\UserController;
+use App\Jobs\SendEmailToUnverifiedUsers;
 use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -85,3 +86,11 @@ Route::post('/tasks/{task}/respond', [TaskController::class, 'respondToTask']);
 Route::get('/test-pusher-direct', [App\Http\Controllers\PusherTestController::class, 'testDirect']);
 Route::get('/test-pusher-broadcast', [App\Http\Controllers\PusherTestController::class, 'testBroadcast']);
 Route::get('/test-pusher-config', [App\Http\Controllers\PusherTestController::class, 'checkConfig']);
+
+
+
+
+// Route::get('/send-unverified-emails', function () {
+//     SendEmailToUnverifiedUsers::dispatch(); // Dispatch the job immediately
+//     return redirect()->back()->with('success', 'Job dispatched successfully!');
+// })->name('send-unverified-emails');

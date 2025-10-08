@@ -12,58 +12,59 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/**
- * @OA\Get(
- *     path="/api/tasks",
- *     summary="Get list of tasks",
- *     tags={"Tasks"},
- *     @OA\Response(
- *         response=200,
- *         description="Successful operation"
- *     )
- * )
- *
- * @OA\Post(
- *     path="/api/tasks",
- *     summary="Create a new task",
- *     tags={"Tasks"},
- *     @OA\RequestBody(
- *         required=true,
- *         @OA\JsonContent(
- *             required={"title"},
- *             @OA\Property(property="title", type="string", example="My Task"),
- *             @OA\Property(property="description", type="string", example="Task details here")
- *         )
- *     ),
- *     @OA\Response(
- *         response=201,
- *         description="Task created"
- *     )
- * )
- */
+
 class TaskController extends Controller
 {
     use ApiResponse;
 
-    // 📌 Get all tasks
-    // public function index(Request $request)
-    // {
-    //     $tasks = Task::search($request->search)
-    //         ->completed($request->is_completed)
-    //         ->withTags($request->tags)
-    //         ->sortByColumn($request->sort_by, $request->sort_order ?? 'desc')
-    //         ->paginate($request->per_page ?? 10);
-
-    //     return $this->successResponse([
-    //         'data' => TaskResource::collection($tasks),
-    //         'meta' => [
-    //             'current_page' => $tasks->currentPage(),
-    //             'per_page' => $tasks->perPage(),
-    //             'total' => $tasks->total(),
-    //             'last_page' => $tasks->lastPage(),
-    //         ]
-    //     ], 'Tasks retrieved successfully');
-    // }
+    /**
+     * @OA\Get(
+     *     path="/api/tasks",
+     *     summary="Get a list of tasks",
+     *     tags={"Tasks"},
+     *     @OA\Parameter(
+     *         name="search",
+     *         in="query",
+     *         description="Search term for title or description",
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Parameter(
+     *         name="is_completed",
+     *         in="query",
+     *         description="Filter by completion status (true/false)",
+     *         @OA\Schema(type="boolean")
+     *     ),
+     *     @OA\Parameter(
+     *         name="tags",
+     *         in="query",
+     *         description="Filter by tag IDs (comma-separated)",
+     *         @OA\Schema(type="string", example="1,2,3")
+     *     ),
+     *     @OA\Parameter(
+     *         name="sort_by",
+     *         in="query",
+     *         description="Column to sort by (e.g., created_at, title)",
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Parameter(
+     *         name="sort_order",
+     *         in="query",
+     *         description="Sort order (asc or desc)",
+     *         @OA\Schema(type="string", enum={"asc", "desc"}, default="desc")
+     *     ),
+     *     @OA\Parameter(
+     *         name="per_page",
+     *         in="query",
+     *         description="Number of tasks per page for pagination",
+     *         @OA\Schema(type="integer", default=10)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of tasks retrieved successfully"
+     *     ),
+     *     security={{"sanctum": {}}}
+     * )
+    */
 
     public function index(Request $request)
 {
@@ -92,7 +93,29 @@ class TaskController extends Controller
         ]
     ], 'Tasks retrieved successfully');
 }
-
+  /**
+     * @OA\Get(
+     *     path="/api/tasks/{id}",
+     *     summary="Get a specific task by ID",
+     *     tags={"Tasks"},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Task ID",
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Task details retrieved successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Task not found"
+     *     ),
+     *     security={{"sanctum": {}}}
+     * )
+     */
 
 
     // 📌 Get single task
@@ -101,6 +124,34 @@ class TaskController extends Controller
         $task = Task::with(['notes', 'tags'])->findOrFail($id);
         return response()->json($task);
     }
+
+
+
+    /**
+     * @OA\Post(
+     *     path="/api/tasks",
+     *     summary="Create a new task",
+     *     tags={"Tasks"},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"title"},
+     *             @OA\Property(property="title", type="string", example="My Task"),
+     *             @OA\Property(property="description", type="string", example="Task details here"),
+     *             @OA\Property(property="tags", type="array", @OA\Items(type="integer", example=1))
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Task created successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error"
+     *     ),
+     *     security={{"sanctum": {}}}
+     * )
+     */
 
     public function store(TaskRequest $request)
     {
@@ -126,7 +177,38 @@ class TaskController extends Controller
     }
 
 
-    // 📌 Update existing task
+
+     /**
+     * @OA\Put(
+     *     path="/api/tasks/{id}",
+     *     summary="Update an existing task",
+     *     tags={"Tasks"},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Task ID",
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="title", type="string", example="Updated Task"),
+     *             @OA\Property(property="description", type="string", example="Updated details"),
+     *             @OA\Property(property="tags", type="array", @OA\Items(type="integer", example=2))
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Task updated successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Task not found"
+     *     ),
+     *     security={{"sanctum": {}}}
+     * )
+     */
     public function update(TaskRequest $request, Task $task)
     {
         $task->update($request->validated());
@@ -138,7 +220,29 @@ class TaskController extends Controller
         return response()->json($task->load(['notes', 'tags']));
     }
 
-    // 📌 Delete task
+   /**
+     * @OA\Delete(
+     *     path="/api/tasks/{id}",
+     *     summary="Delete a task",
+     *     tags={"Tasks"},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Task ID",
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Task deleted successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Task not found"
+     *     ),
+     *     security={{"sanctum": {}}}
+     * )
+     */
     public function destroy(Task $task)
     {
         $task->delete();
@@ -177,7 +281,36 @@ class TaskController extends Controller
     }
 
 
-
+ /**
+     * @OA\Post(
+     *     path="/api/tasks/{id}/assign",
+     *     summary="Assign users to a task",
+     *     tags={"Tasks"},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Task ID",
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"user_ids"},
+     *             @OA\Property(property="user_ids", type="array", @OA\Items(type="integer"))
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Users assigned successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="Unauthorized"
+     *     ),
+     *     security={{"sanctum": {}}}
+     * )
+     */
     public function assignUsers(Request $request, Task $task)
     {
 
@@ -200,7 +333,37 @@ class TaskController extends Controller
     }
 
 
-    public function respondToTask(Request $request, Task $task)
+/**
+     * @OA\Post(
+     *     path="/api/tasks/{id}/respond",
+     *     summary="Respond to a task assignment",
+     *     tags={"Tasks"},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Task ID",
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"status"},
+     *             @OA\Property(property="status", type="string", enum={"accepted", "rejected"})
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Task response submitted successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="User not assigned to this task"
+     *     ),
+     *     security={{"sanctum": {}}}
+     * )
+     */
+        public function respondToTask(Request $request, Task $task)
     {
         $request->validate([
             'status' => 'required|in:accepted,rejected',

@@ -7,6 +7,9 @@ use App\Http\Controllers\Web\RoleController;
 use App\Http\Controllers\Web\TagController;
 use App\Http\Controllers\Web\TaskController;
 use App\Http\Controllers\Web\UserDashboardController;
+use App\Mail\VerifyEmailReminder;
+use App\Models\User;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 
@@ -143,6 +146,12 @@ Route::get('/' , function(){
 });
 
 
+Route::get('/test-mail', function() {
+    $user = User::first();
+    Mail::to('test@example.com')->send(new VerifyEmailReminder($user));
+    return 'Mail sent!';
+});
+
 
 // Done
 
@@ -165,22 +174,6 @@ Route::get('/' , function(){
 
 // Charts
 
+// email when user not verified (jobs)
 
-// ==========================================================================
-
-
-// live traking for task (compleated or not)
-
-
-// aws for files
-
-
-// ==========================================================================
-
-
-// In the last
-
-// email
-// Testing & Quality
-// make docs
-
+// make full swager
