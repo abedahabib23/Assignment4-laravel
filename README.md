@@ -83,7 +83,7 @@ A comprehensive task management system built with Laravel 12, featuring role-bas
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/yourusername/laravel-task-management.git
+git clone https://github.com/AmerDawood/laravel-task-management.git
 cd laravel-task-management
 ```
 
@@ -215,7 +215,7 @@ http://localhost:8000/api/documentation
 ---
 
 ### 📚 API Documentation
-<img src="https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/api-documentation.png" alt="API Documentation" width="800"/>
+<img src="https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/swagger.png" alt="API Documentation" width="800"/>
 
 </div>
 
