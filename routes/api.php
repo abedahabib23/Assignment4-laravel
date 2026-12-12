@@ -85,7 +85,9 @@ Route::post('/tasks/{task}/respond', [TaskController::class, 'respondToTask']);
 // Test Pusher
 Route::get('/test-pusher-direct', [App\Http\Controllers\PusherTestController::class, 'testDirect']);
 Route::get('/test-pusher-broadcast', [App\Http\Controllers\PusherTestController::class, 'testBroadcast']);
-Route::get('/test-pusher-config', [App\Http\Controllers\PusherTestController::class, 'checkConfig']);
+// Development-only diagnostic: it dumps broadcasting configuration, so it exists only in the local environment (F09).
+Route::get('/test-pusher-config', [App\Http\Controllers\PusherTestController::class, 'checkConfig'])
+    ->middleware(App\Http\Middleware\EnsureLocalEnvironment::class);
 
 
 

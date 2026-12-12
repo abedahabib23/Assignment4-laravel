@@ -168,11 +168,12 @@ Route::get('/' , function(){
 });
 
 
+// Development-only diagnostic: it sends an email, so it exists only in the local environment (F09).
 Route::get('/test-mail', function() {
     $user = User::first();
     Mail::to('test@example.com')->send(new VerifyEmailReminder($user));
     return 'Mail sent!';
-});
+})->middleware(\App\Http\Middleware\EnsureLocalEnvironment::class);
 
 
 // Done
