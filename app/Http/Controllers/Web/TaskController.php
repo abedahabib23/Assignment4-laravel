@@ -66,7 +66,7 @@ class TaskController extends Controller
         }
 
         $stats = $statsQuery
-            ->selectRaw('COUNT(*) as total, COALESCE(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END), 0) as completed')
+            ->selectRaw('COUNT(*) as total, COALESCE(SUM(CASE WHEN is_completed = ? THEN 1 ELSE 0 END), 0) as completed', [true])
             ->first();
 
         $totalTasks = (int) $stats->total;

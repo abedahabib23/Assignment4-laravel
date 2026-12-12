@@ -21,7 +21,7 @@ class UserDashboardController extends Controller
         // (non soft-deleted) tasks instead of hydrating every task and filtering in PHP.
         $stats = Task::query()->toBase()
             ->where('user_id', $user->id)
-            ->selectRaw('COUNT(*) as total, COALESCE(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END), 0) as completed')
+            ->selectRaw('COUNT(*) as total, COALESCE(SUM(CASE WHEN is_completed = ? THEN 1 ELSE 0 END), 0) as completed', [true])
             ->first();
 
         $totalTasks = (int) $stats->total;

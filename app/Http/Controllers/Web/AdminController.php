@@ -37,9 +37,10 @@ class AdminController extends Controller
         // Basic statistics and "completed today" in a single aggregate query.
         $stats = $ownTasks()->selectRaw(
             'COUNT(*) as total,
-             COALESCE(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END), 0) as completed,
-             COALESCE(SUM(CASE WHEN is_completed = 1 AND updated_at >= ? AND updated_at < ? THEN 1 ELSE 0 END), 0) as completed_today',
-            [$today->toDateTimeString(), $tomorrow->toDateTimeString()]
+             COALESCE(SUM(CASE WHEN is_completed = ? THEN 1 ELSE 0 END), 0) as completed,
+             COALESCE(SUM(CASE WHEN is_completed = ? AND updated_at >= ? AND updated_at < ? THEN 1 ELSE 0 END), 0) as completed_today',
+            // is_completed is bound (not written as the literal 1) so the query also runs on PostgreSQL's boolean type.
+            [true, true, $today->toDateTimeString(), $tomorrow->toDateTimeString()]
         )->first();
 
         $totalTasks = (int) $stats->total;
