@@ -1,0 +1,360 @@
+{
+    "label": "before",
+    "captured_at_utc": "2026-12-12T13:51:41+00:00",
+    "primary_endpoint": "GET /dashboard (authenticated customer)",
+    "database_queries": {
+        "n": 30,
+        "average": 11,
+        "min": 11,
+        "max": 11,
+        "median": 11,
+        "p95": 11,
+        "stddev": 0
+    },
+    "response_time_ms": {
+        "n": 30,
+        "average": 277.086,
+        "min": 229.463,
+        "max": 497.608,
+        "median": 263.347,
+        "p95": 369.735,
+        "stddev": 51.752
+    },
+    "memory_consumption_mb": {
+        "n": 30,
+        "average": 12.6758,
+        "min": 12.6758,
+        "max": 12.6758,
+        "median": 12.6758,
+        "p95": 12.6758,
+        "stddev": 0
+    },
+    "security_issues": null,
+    "security_issues_note": "Security audit report pending consolidation; not manually validated, therefore null (not zero).",
+    "additional_endpoints": {
+        "admin_dashboard": {
+            "endpoint": "GET /admin/dashboard",
+            "authenticated_as": "admin",
+            "requests": {
+                "warmup": 5,
+                "measured": 30,
+                "measured_ok": 30,
+                "measured_failed": 0,
+                "http_status_counts_measured": {
+                    "200": 30
+                }
+            },
+            "database_queries": {
+                "n": 30,
+                "average": 5,
+                "min": 5,
+                "max": 5,
+                "median": 5,
+                "p95": 5,
+                "stddev": 0
+            },
+            "response_time_ms": {
+                "n": 30,
+                "average": 1312.466,
+                "min": 1134.157,
+                "max": 2469.471,
+                "median": 1186.18,
+                "p95": 2181.109,
+                "stddev": 319.722
+            },
+            "memory_consumption_mb": {
+                "n": 30,
+                "average": 10.4481,
+                "min": 10.4481,
+                "max": 10.4481,
+                "median": 10.4481,
+                "p95": 10.4481,
+                "stddev": 0
+            },
+            "memory_consumption_real_allocated_mb": {
+                "n": 30,
+                "average": 12,
+                "min": 12,
+                "max": 12,
+                "median": 12,
+                "p95": 12,
+                "stddev": 0
+            },
+            "db_query_time_ms_inside_server": {
+                "n": 30,
+                "average": 15.522,
+                "min": 12.47,
+                "max": 25.2,
+                "median": 13.89,
+                "p95": 23.29,
+                "stddev": 3.346
+            },
+            "functional_output": {
+                "verified_each_request": "status 200 + page marker + not the login page + stats counters equal the SQL ground truth",
+                "displayed_counters_total_completed_pending_fourth": [
+                    800,
+                    326,
+                    474,
+                    41
+                ],
+                "expected_total_completed_pending": [
+                    800,
+                    326,
+                    474
+                ],
+                "known_defect_F01_pending_counter_wrong": null
+            },
+            "failed_requests": []
+        },
+        "tasks_index": {
+            "endpoint": "GET /tasks",
+            "authenticated_as": "teacher",
+            "requests": {
+                "warmup": 5,
+                "measured": 30,
+                "measured_ok": 30,
+                "measured_failed": 0,
+                "http_status_counts_measured": {
+                    "200": 30
+                }
+            },
+            "database_queries": {
+                "n": 30,
+                "average": 10,
+                "min": 10,
+                "max": 10,
+                "median": 10,
+                "p95": 10,
+                "stddev": 0
+            },
+            "response_time_ms": {
+                "n": 30,
+                "average": 71.528,
+                "min": 55.747,
+                "max": 113.206,
+                "median": 70.974,
+                "p95": 94.089,
+                "stddev": 13.408
+            },
+            "memory_consumption_mb": {
+                "n": 30,
+                "average": 3.8334,
+                "min": 3.8236,
+                "max": 3.8824,
+                "median": 3.8236,
+                "p95": 3.8824,
+                "stddev": 0.0223
+            },
+            "memory_consumption_real_allocated_mb": {
+                "n": 30,
+                "average": 6,
+                "min": 6,
+                "max": 6,
+                "median": 6,
+                "p95": 6,
+                "stddev": 0
+            },
+            "db_query_time_ms_inside_server": {
+                "n": 30,
+                "average": 9.938,
+                "min": 6.93,
+                "max": 14.55,
+                "median": 9.17,
+                "p95": 12.98,
+                "stddev": 1.888
+            },
+            "functional_output": {
+                "verified_each_request": "status 200 + page marker + not the login page + stats counters equal the SQL ground truth + 10 task cards",
+                "displayed_counters_total_completed_pending_fourth": [
+                    1000,
+                    390,
+                    0,
+                    39
+                ],
+                "expected_total_completed_pending": [
+                    1000,
+                    390,
+                    610
+                ],
+                "known_defect_F01_pending_counter_wrong": true
+            },
+            "failed_requests": []
+        }
+    },
+    "primary_endpoint_details": {
+        "endpoint": "GET /dashboard",
+        "authenticated_as": "customer",
+        "requests": {
+            "warmup": 5,
+            "measured": 30,
+            "measured_ok": 30,
+            "measured_failed": 0,
+            "http_status_counts_measured": {
+                "200": 30
+            }
+        },
+        "database_queries": {
+            "n": 30,
+            "average": 11,
+            "min": 11,
+            "max": 11,
+            "median": 11,
+            "p95": 11,
+            "stddev": 0
+        },
+        "response_time_ms": {
+            "n": 30,
+            "average": 277.086,
+            "min": 229.463,
+            "max": 497.608,
+            "median": 263.347,
+            "p95": 369.735,
+            "stddev": 51.752
+        },
+        "memory_consumption_mb": {
+            "n": 30,
+            "average": 12.6758,
+            "min": 12.6758,
+            "max": 12.6758,
+            "median": 12.6758,
+            "p95": 12.6758,
+            "stddev": 0
+        },
+        "memory_consumption_real_allocated_mb": {
+            "n": 30,
+            "average": 14,
+            "min": 14,
+            "max": 14,
+            "median": 14,
+            "p95": 14,
+            "stddev": 0
+        },
+        "db_query_time_ms_inside_server": {
+            "n": 30,
+            "average": 21.356,
+            "min": 16.79,
+            "max": 32.49,
+            "median": 20.495,
+            "p95": 27.89,
+            "stddev": 3.291
+        },
+        "functional_output": {
+            "verified_each_request": "status 200 + page marker + not the login page + stats counters equal the SQL ground truth",
+            "displayed_counters_total_completed_pending_fourth": [
+                1000,
+                380,
+                620,
+                0
+            ],
+            "expected_total_completed_pending": [
+                1000,
+                380,
+                620
+            ],
+            "known_defect_F01_pending_counter_wrong": null
+        },
+        "failed_requests": []
+    },
+    "git": {
+        "commit_sha": "19e773a8b056be1cf1f26bd7e7f7496a17e49024",
+        "branch": "main",
+        "status_short": "?? .claude/\n?? benchmarks/",
+        "tracked_changes_vs_head": ""
+    },
+    "environment": {
+        "os": "Windows NT 10.0 AMD64",
+        "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+        "php": "8.4.27 (cli-server, ZTS)",
+        "laravel": "12.28.1",
+        "sqlite": "3.53.4",
+        "server": "php -S 127.0.0.1:8199 (single process, one request at a time)",
+        "opcache_enabled_in_server": true,
+        "xdebug": false,
+        "memory_limit": "512M",
+        "app_env": "local",
+        "app_debug": false,
+        "cache": "array",
+        "queue": "sync",
+        "session": "cookie",
+        "broadcast": null,
+        "mail": "array",
+        "telescope_enabled": false,
+        "debugbar_enabled": false,
+        "config_route_view_cache": "not built (artisan optimize not run); compiled views written outside the repository"
+    },
+    "dataset": {
+        "seed": 20260101,
+        "row_counts": {
+            "users": 32,
+            "tags": 12,
+            "tasks": 3960,
+            "notes": 5906,
+            "tag_task": 5885,
+            "task_user": 670,
+            "notifications": 450
+        },
+        "sqlite_file_bytes": 1863680,
+        "definition": {
+            "seed": 20260101,
+            "reference_time": "2026-12-01 12:00:00",
+            "admin_users": 1,
+            "teacher_users": 1,
+            "customer_users": 30,
+            "tags": 12,
+            "tasks_admin": 800,
+            "tasks_teacher": 1000,
+            "tasks_primary_customer": 1000,
+            "tasks_per_other_customer": 40,
+            "notes_per_task_max": 3,
+            "tags_per_task_max": 3,
+            "completed_ratio_percent": 40,
+            "assigned_to_primary": 60,
+            "assigned_to_teacher": 30,
+            "assigned_per_other_customer": 20,
+            "unread_notifications_each": 150
+        },
+        "expected_counters": {
+            "customer": {
+                "user_id": 3,
+                "total": 1000,
+                "completed": 380,
+                "pending": 620,
+                "completion_rate_percent": 38
+            },
+            "teacher": {
+                "user_id": 2,
+                "total": 1000,
+                "completed": 390,
+                "pending": 610,
+                "completion_rate_percent": 39
+            },
+            "admin": {
+                "user_id": 1,
+                "total": 800,
+                "completed": 326,
+                "pending": 474,
+                "completion_rate_percent": 41
+            }
+        }
+    },
+    "isolation": {
+        "engine_reported_file_is_benchmark_db": true,
+        "development_db_before": {
+            "size": 331776,
+            "mtime": 1797081746
+        },
+        "development_db_after": {
+            "size": 331776,
+            "mtime": 1797081746
+        },
+        "development_db_unchanged": true
+    },
+    "method": {
+        "warmup_requests_per_endpoint": 5,
+        "measured_requests_per_endpoint": 30,
+        "percentile": "nearest-rank on sorted measured values",
+        "response_time": "libcurl CURLINFO_TOTAL_TIME_T of the real HTTP exchange to 127.0.0.1",
+        "memory": "memory_get_peak_usage(false) in the server PHP process for that request (MiB = bytes/1048576); real-allocated value reported separately",
+        "queries": "count of Illuminate QueryExecuted events in the server process for that request"
+    }
+}
