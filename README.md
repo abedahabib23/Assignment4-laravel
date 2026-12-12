@@ -1,292 +1,105 @@
-# 📋 Laravel Task Management System
+# Laravel Tasks: audit and optimization assignment
 
-<!-- ![Laravel Task Management](https://via.placeholder.com/800x400/4f46e5/ffffff?text=Laravel+Task+Management+System) -->
+## Project overview
+A Laravel 12 task-management application (tasks, tags, notes, assignments, roles, dashboards, JWT API with Swagger docs, notifications). Blade web UI and JSON API share one domain.
 
-![Screenshot Description](https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/website.png)
+## Attribution
+Original open-source project: https://github.com/AmerDawood/laravel_tasks (upstream remote `upstream`). This repository is a student assignment fork. Student name, ID and course: *placeholder, to be filled in by the student*.
 
-## 🚀 Overview
+## Assignment objective
+1. **Audit** the app (performance, database, code quality, testing; security as a consolidated review).
+2. **Fix** selected validated issues, each with a test and its own commit.
+3. **Measure** before and after.
 
-A comprehensive task management system built with Laravel 12, featuring role-based access control, real-time notifications, and a modern responsive interface. This system allows teams to efficiently manage tasks, assign them to users, track progress, and collaborate effectively.
+## Technology stack
+PHP 8.4 (project requires 8.2+), Laravel 12.28, Blade, SQLite (default) or MySQL, JWT auth (tymon/jwt-auth), L5 Swagger, DomPDF, Laravel Excel, PHPUnit 11.
 
-## ✨ Key Features
+## Main features
+Task CRUD with soft deletes, assignees (accept/reject), tags, notes, role-based pages (admin, teacher, customer), dashboards, notifications, JSON API with Swagger, PDF/Excel export. What is implemented, incomplete or limited: [docs/FEATURES.md](docs/FEATURES.md).
 
-### 🔐 Authentication & Authorization
-- **JWT Authentication** - Secure token-based authentication
-- **Role-Based Access Control** - Admin, Teacher, and Customer roles
-- **Email Verification** - Built-in email verification system
-- **Session Management** - Secure login/logout functionality
+## Architecture
+Web UI: `routes/web.php`, controllers in `app/Http/Controllers/Web`. API: `routes/api.php`, controllers in `app/Http/Controllers/API`, JSON through `ApiResponse` and resources. Roles are read from the `users.role` enum column. More in `CLAUDE.md`.
 
-### 📝 Task Management
-- **Create & Manage Tasks** - Full CRUD operations for tasks
-- **Task Assignment** - Assign tasks to multiple users
-- **Status Tracking** - Mark tasks as pending/completed
-- **Task Filtering** - Filter by status, role, and search terms
-- **Soft Deletes** - Safe task deletion with restore capability
-
-### 🏷️ Organization Features
-- **Tags System** - Categorize tasks with custom tags
-- **Notes** - Add detailed notes to tasks
-- **Priority Levels** - Set task priorities (Low, Medium, High)
-- **Due Dates** - Set and track task deadlines
-
-### 👥 User Management
-- **User Dashboard** - Personalized dashboard for each user
-- **Admin Panel** - Comprehensive admin interface
-- **User Export** - Export user data to Excel
-- **Role Management** - Create and manage user roles
-- **Permission System** - Granular permission control
-
-### 📊 Analytics & Reporting
-- **Task Statistics** - Real-time task completion metrics
-- **Progress Tracking** - Visual progress indicators
-- **Completion Rates** - Track team productivity
-- **Data Export** - Export reports and data
-
-### 🔔 Notifications
-- **Real-time Notifications** - Instant task assignment alerts
-- **Email Notifications** - Email reminders and updates
-- **In-app Notifications** - Dashboard notification system
-- **Task Response System** - Accept/reject task assignments
-
-## 🛠️ Technology Stack
-
-### Backend
-- **Laravel 12** - PHP Framework
-- **PHP 8.2+** - Programming Language
-- **MySQL/SQLite** - Database
-- **JWT Auth** - Authentication
-- **Laravel Sanctum** - API Authentication
-
-### Frontend
-- **Blade Templates** - Server-side rendering
-- **Bootstrap 5** - CSS Framework
-- **Font Awesome** - Icons
-- **Axios** - HTTP Client
-- **JavaScript ES6+** - Client-side scripting
-
-### Additional Packages
-- **Laravel DomPDF** - PDF generation
-- **Laravel Excel** - Excel import/export
-- **L5 Swagger** - API documentation
-- **Laravel Telescope** - Debugging and monitoring
-- **Pusher** - Real-time features
-
-## 📋 Requirements
-
-- PHP 8.2 or higher
-- Composer
-- Node.js & NPM
-- MySQL 5.7+ or SQLite
-- Web server (Apache/Nginx)
-
-## 🚀 Installation
-
-### 1. Clone the Repository
+## Installation and local setup
 ```bash
-git clone https://github.com/AmerDawood/laravel-task-management.git
-cd laravel-task-management
-```
-
-### 2. Install Dependencies
-```bash
-composer install
-npm install
-```
-
-### 3. Environment Setup
-```bash
+composer install && npm install
 cp .env.example .env
 php artisan key:generate
-```
-
-### 4. Database Configuration
-Update your `.env` file with database credentials:
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=laravel_tasks
-DB_USERNAME=your_username
-DB_PASSWORD=your_password
-```
-
-### 5. Run Migrations
-```bash
-php artisan migrate
-php artisan db:seed
-```
-
-### 6. Generate JWT Secret
-```bash
 php artisan jwt:secret
+touch database/database.sqlite
+php artisan migrate --seed
+npm run build
+composer run dev
 ```
+After seeding every user has role `customer`; set `users.role` by hand to use the admin pages.
 
-### 7. Start Development Server
+## Database configuration
+SQLite is the default (`.env.example`). For MySQL set `DB_CONNECTION=mysql` and the `DB_*` variables (the Dockerfile uses MySQL 8). Run `php artisan migrate` to apply the new index migration `2026_12_12_120000_add_foreign_key_indexes.php`.
+
+## Skills used
+Five skills in `.claude/skills/`: `laravel-owasp-security`, `laravel-performance`, `laravel-database-optimization`, `laravel-best-practices`, `laravel-testing`. Sources, versions and license notes: [docs/SKILLS.md](docs/SKILLS.md).
+
+## Audit methodology
+Read-only audit with the skills, de-duplication of root causes, then validation with reproducible local evidence on a disposable database. Historical counts: 84 raw findings (security 9, performance 20, database 18, best practices 21, testing 16); 62 unique non-security findings after de-duplication. The nine security items are reported observations pending human review, not confirmed vulnerabilities.
+
+## Findings summary
+Eight findings were selected and fixed; the rest, including the authorization gaps, are open. See [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md).
+
+## Implemented improvements
+
+| ID | Fix | Commit |
+|---|---|---|
+| F01 | Correct Pending counter on `/tasks` | `e02c28f` |
+| F02 | `POST /api/tasks` returns 201 and the task | `b22daf7` |
+| F03 | Removed global eager loading | `4c14c27` |
+| F04 | Lighter customer dashboard | `fe3ad63` |
+| F05 | Indexes on foreign keys | `5f5443e` |
+| F06 | SQL aggregation for the admin dashboard | `4c0e4c3` |
+| F07 | `?tags=1,2` filter works, validated | `3a89204` |
+| F08 | Title required on creation | `30c4f9b` |
+
+## Before vs. After Optimization (customer dashboard, primary endpoint)
+
+| Metric | Before | After | Improvement % |
+|---|---|---|---|
+| Database queries | 11 | 8 | +27.3% |
+| Response time (ms, average) | 277.086 | 69.07 | +75.1% |
+| Peak PHP memory (MB) | 12.6758 | 3.4868 | +72.5% |
+| Security issues | N/A | N/A | N/A |
+
+Single run (30 measured requests per endpoint) on a Windows desktop with `php -S`, synthetic data, SQLite. The `/tasks` page has fewer queries (10 → 7) but no reliable time improvement. Details and limits: [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md).
+
+![Before vs. After Optimization](docs/assets/before-after.png)
+
+## Testing results
+75 tests, 292 assertions, 0 failures, 0 skipped (PHPUnit 11). 38 of them fail on the original code. Coverage percentage was not measured. [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md)
+
+## Run the tests safely
 ```bash
-php artisan serve
-npm run dev
+php vendor/bin/phpunit
 ```
+Tests use in-memory SQLite, array mail and a null broadcaster, and stop if the database is not in-memory SQLite. They never touch `database/database.sqlite`.
 
-## 🎯 User Roles & Permissions
-
-### 👑 Admin
-- View all tasks across the system
-- Create, edit, and delete any task
-- Manage users and roles
-- Access analytics dashboard
-- Export data and reports
-
-### 👨‍🏫 Teacher
-- Create and manage their own tasks
-- View tasks assigned to them
-- Assign tasks to other users
-- Access task management features
-
-### 👤 Customer
-- View tasks assigned to them
-- Update task status
-- Add notes to assigned tasks
-- Accept or reject task assignments
-
-## 📱 API Documentation
-
-The system includes comprehensive API documentation powered by Swagger. Access it at:
-```
-http://localhost:8000/api/documentation
-```
-
-### Key API Endpoints
-- `POST /api/auth/login` - User authentication
-- `GET /api/tasks` - Get tasks (role-filtered)
-- `POST /api/tasks` - Create new task
-- `PUT /api/tasks/{id}` - Update task
-- `DELETE /api/tasks/{id}` - Delete task
-- `POST /api/tasks/{id}/assign-users` - Assign users to task
-
-## 🎨 Screenshots
-
-<div align="center">
-
-### 👨‍💼 Admin Dashboard
-<img src="https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/admin-dashboard.png" alt="Admin Dashboard" width="800"/>
-
----
-
-### 👨‍🏫 Teacher Dashboard
-<img src="https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/teacher-dashboard.png" alt="Teacher Dashboard" width="800"/>
-
----
-
-### 👤 User Panel
-<img src="https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/user-dashboard.png" alt="User Panel" width="800"/>
-
----
-
-### 🔐 Authentication
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <b>Login Page</b><br/>
-      <img src="https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/login.png" alt="Login" width="400"/>
-    </td>
-    <td align="center" width="50%">
-      <b>Register Page</b><br/>
-      <img src="https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/register.png" alt="Register" width="400"/>
-    </td>
-  </tr>
-</table>
-
----
-
-### 📋 Task Management
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <b>Task Details</b><br/>
-      <img src="https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/task-details.png" alt="Task Details" width="400"/>
-    </td>
-    <td align="center" width="50%">
-      <b>Assign Users to Task</b><br/>
-      <img src="https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/assign-user.png" alt="Assign User" width="400"/>
-    </td>
-  </tr>
-</table>
-
----
-
-### 📚 API Documentation
-<img src="https://github.com/AmerDawood/laravel_tasks/blob/main/public/screenshots/swagger.png" alt="API Documentation" width="800"/>
-
-</div>
-
-## 🔧 Configuration
-
-### JWT Configuration
-The system uses JWT for API authentication. Configure in `config/jwt.php`:
-```php
-'ttl' => 60, // Token time to live in minutes
-'refresh_ttl' => 20160, // Refresh token time to live
-```
-
-### Email Configuration
-Configure email settings in `.env`:
-```env
-MAIL_MAILER=smtp
-MAIL_HOST=your-smtp-host
-MAIL_PORT=587
-MAIL_USERNAME=your-email
-MAIL_PASSWORD=your-password
-```
-
-## 🧪 Testing
-
-Run the test suite:
+## Reproduce the benchmarks
 ```bash
-php artisan test
+php benchmarks/run.php --label=after       # isolated SQLite file in the system temp folder, port 8199
+php benchmarks/verify.php --label=after
+php benchmarks/compare.php
+php docs/assets/generate-chart.php --png
 ```
+Method and BEFORE files: [benchmarks/method.md](benchmarks/method.md), [before.json](benchmarks/before.json), [after.json](benchmarks/after.json), [comparison.md](benchmarks/comparison.md).
 
-## 📦 Deployment
+## Documentation
+- [Security report](docs/SECURITY_REPORT.md)
+- [Performance report](docs/PERFORMANCE_REPORT.md)
+- [Database report](docs/DATABASE_REPORT.md)
+- [Code review report](docs/CODE_REVIEW_REPORT.md)
+- [Testing report](docs/TESTING_REPORT.md)
+- [Improvements report](docs/IMPROVEMENTS.md)
+- [Skills](docs/SKILLS.md), [Features map](docs/FEATURES.md), [fix details](reports/fixes.md), [per-test results](reports/regression-tests.md)
 
-### Production Deployment
-1. Set `APP_ENV=production` in `.env`
-2. Run `php artisan config:cache`
-3. Run `php artisan route:cache`
-4. Run `php artisan view:cache`
-5. Set up web server configuration
-6. Configure SSL certificates
+## Remaining limitations
+Authorization is missing in several controllers, debug routes are public, email verification is not enforced, `TaskPolicy` has an enum bug, `priority`/`due_date` columns do not exist. Only SQLite was tested. The app is **not** declared production-ready.
 
-### Docker Deployment
-```bash
-docker-compose up -d
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 👥 Authors
-
-- **Your Name** - *Initial work* - [YourGitHub](https://github.com/yourusername)
-
-## 🙏 Acknowledgments
-
-- Laravel Framework
-- Bootstrap Team
-- Font Awesome
-- All contributors and testers
-
-## 📞 Support
-
-For support, email your-email@example.com or create an issue in the repository.
-
----
-
-**Made with ❤️ using Laravel**
+## License
+MIT is declared in `composer.json` (the Laravel default). This repository snapshot has no separate `LICENSE` file and the upstream license was not verified, so check the upstream repository and add its license file before public release. Skill folders carry the licenses declared in their own `SKILL.md` (see [docs/SKILLS.md](docs/SKILLS.md)).
