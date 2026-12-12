@@ -57,7 +57,7 @@ Eight findings were selected and fixed, plus one focused security improvement (F
 | F06 | SQL aggregation for the admin dashboard | `4c0e4c3` |
 | F07 | `?tags=1,2` filter works, validated | `3a89204` |
 | F08 | Title required on creation | `30c4f9b` |
-| F09 | `/test-mail` and `/api/test-pusher-config` only exist in the `local` environment (security) | `66426bb` |
+| F09 | `/test-mail` and the three `/api/test-pusher-*` routes only work in the `local` environment (security) | `66426bb`, `0ac5eb2` |
 
 ## Before vs. After Optimization (customer dashboard, primary endpoint)
 
@@ -73,7 +73,7 @@ Single run (30 measured requests per endpoint) on a Windows desktop with `php -S
 ![Before vs. After Optimization](docs/assets/before-after.png)
 
 ## Testing results
-88 tests, 322 assertions, 0 failures, 0 skipped (PHPUnit 11). 38 of the first 75 fail on the original code, and 8 of the 13 F09 tests fail without the F09 fix. Coverage percentage was not measured. [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md)
+92 tests, 331 assertions, 0 failures, 0 skipped (PHPUnit 11). 38 of the first 75 fail on the original code, and the F09 tests fail without the F09 fix (8 of the first 13; 5 of 17 without the second commit). Coverage percentage was not measured. [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md)
 
 ## Run the tests safely
 ```bash
