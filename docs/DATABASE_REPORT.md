@@ -46,16 +46,27 @@ Everything measured in this project (tests, benchmark, `EXPLAIN QUERY PLAN`) ran
 
 **PostgreSQL (local, version 18, PHP `pdo_pgsql` enabled).** The project is prepared for it: `config/database.php` already has the `pgsql` connection and the settings are in [`.env.pgsql.example`](../.env.pgsql.example) (copy the `DB_*` lines into your own `.env`, create the database, run `php artisan migrate --seed`).
 
-What was done for PostgreSQL, by **code review, not by running it**:
-- Found and fixed one real incompatibility in my own fixes (commit `9fda548`): `is_completed` is a `boolean` column, and PostgreSQL rejects `is_completed = 1` (`boolean = integer`) while SQLite accepts it. Three controllers (`Web/TaskController`, `Web/UserDashboardController`, `Web/AdminController`) now pass the value as a binding. The PHPUnit suite still passes on SQLite (75 tests).
-- Reviewed the other raw SQL: `COUNT`, `SUM(CASE ...)`, `DATE(created_at)` with `GROUP BY DATE(created_at)`, and the top-tags join with `GROUP BY tags.id, tags.name` are valid PostgreSQL.
-- PostgreSQL, like SQLite, does **not** create indexes for foreign keys automatically, so the F05 migration is expected to matter there too (InnoDB/MySQL does create them, so it may duplicate indexes on MySQL).
+**Verified on PostgreSQL 18.4** (local server, database created by the student, checks run by Claude Code with [`docs/assets/pg-check.php`](assets/pg-check.php)). The script inserts synthetic rows (3960 tasks, 5776 notes, 6016 tag_task) in **one transaction that is rolled back**; row counts were 0 before and 0 after.
 
-**Not done yet (status: unverified on PostgreSQL):** running the migrations, loading pages, `EXPLAIN (ANALYZE)` before and after the F05 indexes, and a benchmark. Until that is run, no PostgreSQL result is claimed in this report. To produce the evidence:
-```powershell
-php artisan migrate --seed
-```
-then open `/dashboard`, `/admin/dashboard` and `/tasks`, and in `psql` run for example `EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM notes WHERE task_id = 1;` with and without the migration `2026_12_12_120000_add_foreign_key_indexes.php`.
+| Check | Result on PostgreSQL |
+|---|---|
+| Migrations (17 original + F05) | 18 applied |
+| F05 indexes | 9 of 9 present |
+| `GET /dashboard` (customer) | HTTP 200, total 1000 / completed 413 / pending 587, equal to SQL truth |
+| `GET /admin/dashboard` | HTTP 200, 800 / 315 / 485, equal to SQL truth |
+| `GET /tasks` (teacher) | HTTP 200, 1000 / 393 / **607 pending** (F01 correct) |
+
+`EXPLAIN (ANALYZE)` with and without each index (index dropped inside the transaction, then restored):
+
+| Lookup | With index | Without index |
+|---|---|---|
+| `notes WHERE task_id = ?` (1 row) | Index Scan, 0.116 ms | Seq Scan, 2.131 ms |
+| `tasks WHERE user_id = ?` (40 rows) | Index Scan, 0.290 ms | Seq Scan, 1.820 ms |
+| `tag_task WHERE tag_id = ?` (529 rows) | Bitmap Heap Scan, 1.419 ms | Seq Scan, 2.136 ms |
+
+Single runs on a small dataset (timings are indicative only). Query counts from this script are **not** compared with the SQLite benchmark (different harness, session driver and instrumentation), and no PostgreSQL benchmark was run. A fix found by code review is also part of this: `is_completed = 1` in raw SQL was rejected by PostgreSQL's `boolean` type, so it is now a binding (commit `9fda548`).
+
+Not covered on PostgreSQL: the API endpoints (F02, F07, F08), the PHPUnit suite (it always runs on in-memory SQLite by design) and a full 5+30 benchmark.
 
 ## 7. Remaining limitations and recommendations
 - No composite or `deleted_at` indexes were added (benefit not measured).

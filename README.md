@@ -34,7 +34,7 @@ composer run dev
 After seeding every user has role `customer`; set `users.role` by hand to use the admin pages.
 
 ## Database configuration
-SQLite is the default (`.env.example`). For PostgreSQL copy the `DB_*` lines of [`.env.pgsql.example`](.env.pgsql.example) into your `.env` (compatibility was reviewed and one query fixed, but the app was **not yet run** on PostgreSQL). For MySQL set `DB_CONNECTION=mysql` and the `DB_*` variables (the Dockerfile uses MySQL 8). Run `php artisan migrate` to apply the new index migration `2026_12_12_120000_add_foreign_key_indexes.php`.
+SQLite is the default (`.env.example`). For PostgreSQL copy the `DB_*` lines of [`.env.pgsql.example`](.env.pgsql.example) into your `.env` (the three dashboards, the pending counter and the F05 indexes were checked on PostgreSQL 18.4; see [docs/DATABASE_REPORT.md](docs/DATABASE_REPORT.md)). For MySQL set `DB_CONNECTION=mysql` and the `DB_*` variables (the Dockerfile uses MySQL 8). Run `php artisan migrate` to apply the new index migration `2026_12_12_120000_add_foreign_key_indexes.php`.
 
 ## Skills used
 Five skills in `.claude/skills/`: `laravel-owasp-security`, `laravel-performance`, `laravel-database-optimization`, `laravel-best-practices`, `laravel-testing`. Sources, versions and license notes: [docs/SKILLS.md](docs/SKILLS.md).
@@ -99,7 +99,7 @@ Method and BEFORE files: [benchmarks/method.md](benchmarks/method.md), [before.j
 - [Skills](docs/SKILLS.md), [Features map](docs/FEATURES.md), [fix details](reports/fixes.md), [per-test results](reports/regression-tests.md)
 
 ## Remaining limitations
-Authorization is missing in several controllers, debug routes are public, email verification is not enforced, `TaskPolicy` has an enum bug, `priority`/`due_date` columns do not exist. Only SQLite was tested (PostgreSQL and MySQL were not run). The app is **not** declared production-ready.
+Authorization is missing in several controllers, debug routes are public, email verification is not enforced, `TaskPolicy` has an enum bug, `priority`/`due_date` columns do not exist. Benchmarks and PHPUnit use SQLite; PostgreSQL got a functional and `EXPLAIN` check only; MySQL was not run. The app is **not** declared production-ready.
 
 ## License
 MIT is declared in `composer.json` (the Laravel default). This repository snapshot has no separate `LICENSE` file and the upstream license was not verified, so check the upstream repository and add its license file before public release. Skill folders carry the licenses declared in their own `SKILL.md` (see [docs/SKILLS.md](docs/SKILLS.md)).
