@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * F09: /test-mail and /api/test-pusher-config are development-only diagnostics.
+ * F09: /test-mail and the three /api/test-pusher-* routes are development-only diagnostics.
  * Nothing here runs the diagnostics: outside "local" the middleware must stop the
  * request before the route action, and the "local" path is checked on the
  * middleware alone so no mail is sent and no configuration is read.
@@ -27,7 +27,7 @@ class DevelopmentRoutesTest extends TestCase
 
     public static function guardedRoutes(): array
     {
-        return [['/test-mail'], ['/api/test-pusher-config']];
+        return [['/test-mail'], ['/api/test-pusher-config'], ['/api/test-pusher-direct'], ['/api/test-pusher-broadcast']];
     }
 
     private function routeFor(string $uri): \Illuminate\Routing\Route
@@ -90,11 +90,14 @@ class DevelopmentRoutesTest extends TestCase
         }
     }
 
-    public function test_the_other_pusher_diagnostic_routes_are_left_unchanged(): void
+    #[DataProvider('nonLocalEnvironments')]
+    public function test_every_pusher_diagnostic_route_is_not_found_outside_local(string $environment): void
     {
-        // Scope guard for F09: only the two named routes carry the new middleware.
-        foreach (['/api/test-pusher-direct', '/api/test-pusher-broadcast'] as $uri) {
-            $this->assertNotContains(EnsureLocalEnvironment::class, $this->routeFor($uri)->gatherMiddleware());
+        $this->app['env'] = $environment;
+        config(['app.debug' => false]);
+
+        foreach (['/api/test-pusher-direct', '/api/test-pusher-broadcast', '/api/test-pusher-config'] as $uri) {
+            $this->getJson($uri)->assertNotFound();
         }
     }
 }
