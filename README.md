@@ -66,13 +66,13 @@ Eight findings were selected and fixed, plus one focused security improvement (F
 | Database queries | 11 | 8 | +27.3% |
 | Response time (ms, average) | 277.086 | 69.07 | +75.1% |
 | Peak PHP memory (MB) | 12.6758 | 3.4868 | +72.5% |
-| Security issues | N/A | N/A | N/A |
+| Security issues (F09 scope only: diagnostic routes open outside `local`) | 4 | 0 | 100% of this scope |
 
 Single run (30 measured requests per endpoint) on a Windows desktop with `php -S`, synthetic data, SQLite. The `/tasks` page has fewer queries (10 → 7) but no reliable time improvement. Details and limits: [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md).
 
 ![Before vs. After Optimization](docs/assets/before-after.png)
 
-The last group of the chart is the focused F09 result only (diagnostic routes reachable outside `local`: 4 before, 0 after, proven by `tests/Feature/Security/DevelopmentRoutesTest.php`). It is **not** an overall security count: the main `Security Issues` group stays N/A because no verified security baseline exists.
+The `Security Issues (F09 scope)` group is the focused F09 result only (diagnostic routes reachable outside `local`: 4 before, 0 after, proven by `tests/Feature/Security/DevelopmentRoutesTest.php`). It is **not** an overall security count: no verified overall security baseline exists, so `benchmarks/comparison.json` keeps `security_issues` as null/N/A.
 
 ## Testing results
 92 tests, 331 assertions, 0 failures, 0 skipped (PHPUnit 11). 38 of the first 75 fail on the original code, and the F09 tests fail without the F09 fix (8 of the first 13; 5 of 17 without the second commit). Coverage percentage was not measured. [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md)

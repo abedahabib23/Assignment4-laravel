@@ -45,7 +45,7 @@ Per issue, the other required fields (original file and line, expected vs actual
 | Database queries | 11 | 8 | +27.3% |
 | Response time (ms, avg) | 277.086 | 69.07 | +75.1% |
 | Peak PHP memory (MB) | 12.6758 | 3.4868 | +72.5% |
-| Security issues | N/A (null) | N/A (null) | N/A |
+| Security issues (F09 scope only: diagnostic routes open outside `local`) | 4 | 0 | 100% of this scope; overall count N/A (null) |
 
 Other endpoints: admin dashboard 1312.466 → 129.89 ms (+90.1%), memory +69.4%; tasks page 10 → 7 queries (+30.0%) but its time (71.528 → 82.867 ms, −15.9%) is within run-to-run noise and is **not** claimed as an improvement. Full numbers and limits: [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md), [benchmarks/comparison.md](../benchmarks/comparison.md).
 

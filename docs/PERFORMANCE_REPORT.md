@@ -30,7 +30,7 @@ Primary endpoint, customer dashboard `GET /dashboard`:
 | Response time, median (ms) | 263.347 | 69.787 | -193.56 | +73.5% |
 | Response time, P95 (ms) | 369.735 | 114.667 | -255.068 | +69.0% |
 | Peak PHP memory (MB) | 12.6758 | 3.4868 | -9.189 | +72.5% |
-| Security issues | N/A (null) | N/A (null) | N/A | N/A |
+| Security issues (F09 scope only: diagnostic routes open outside `local`) | 4 | 0 | -4 | 100% of this scope; overall count N/A (null) |
 
 Other endpoints (average / median / P95 response time in ms):
 
@@ -45,7 +45,7 @@ The BEFORE `/tasks` page showed Pending = 0; AFTER it shows 610 on all 35 reques
 
 ![Before vs. After](assets/before-after.png)
 
-The last group of the chart is the focused F09 result only (diagnostic routes reachable outside `local`: 4 before, 0 after, proven by `tests/Feature/Security/DevelopmentRoutesTest.php`). It is **not** an overall security count: the main `Security Issues` group stays N/A because no verified security baseline exists.
+The `Security Issues (F09 scope)` group is the focused F09 result only (diagnostic routes reachable outside `local`: 4 before, 0 after, proven by `tests/Feature/Security/DevelopmentRoutesTest.php`). It is **not** an overall security count: no verified overall security baseline exists, so `benchmarks/comparison.json` keeps `security_issues` as null/N/A.
 
 ## 5. Measurement limits and noise
 - Single run of 5 + 30 requests, `php -S` (one process), Windows desktop with other programs running. Only the before/after ratio on the same machine is meaningful.
