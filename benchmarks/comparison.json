@@ -1,0 +1,497 @@
+{
+    "formula": {
+        "difference": "after - before",
+        "improvement_percent": "(before - after) / before * 100; null when before is 0 or missing"
+    },
+    "endpoints": {
+        "customer_dashboard": {
+            "title": "GET /dashboard (primary)",
+            "requests": {
+                "before": {
+                    "measured": 30,
+                    "successful": 30,
+                    "failed": 0
+                },
+                "after": {
+                    "measured": 30,
+                    "successful": 30,
+                    "failed": 0
+                }
+            },
+            "metrics": {
+                "database_queries": {
+                    "before": {
+                        "average": 11,
+                        "min": 11,
+                        "max": 11,
+                        "median": 11,
+                        "p95": 11
+                    },
+                    "after": {
+                        "average": 8,
+                        "min": 8,
+                        "max": 8,
+                        "median": 8,
+                        "p95": 8
+                    },
+                    "comparison": {
+                        "average": {
+                            "before": 11,
+                            "after": 8,
+                            "difference": -3,
+                            "improvement_percent": 27.27
+                        },
+                        "min": {
+                            "before": 11,
+                            "after": 8,
+                            "difference": -3,
+                            "improvement_percent": 27.27
+                        },
+                        "max": {
+                            "before": 11,
+                            "after": 8,
+                            "difference": -3,
+                            "improvement_percent": 27.27
+                        },
+                        "median": {
+                            "before": 11,
+                            "after": 8,
+                            "difference": -3,
+                            "improvement_percent": 27.27
+                        },
+                        "p95": {
+                            "before": 11,
+                            "after": 8,
+                            "difference": -3,
+                            "improvement_percent": 27.27
+                        }
+                    }
+                },
+                "response_time_ms": {
+                    "before": {
+                        "average": 277.0859,
+                        "min": 229.463,
+                        "max": 497.608,
+                        "median": 263.34749999999997,
+                        "p95": 369.735
+                    },
+                    "after": {
+                        "average": 69.07006666666668,
+                        "min": 38.119,
+                        "max": 127.13,
+                        "median": 69.787,
+                        "p95": 114.667
+                    },
+                    "comparison": {
+                        "average": {
+                            "before": 277.086,
+                            "after": 69.07,
+                            "difference": -208.016,
+                            "improvement_percent": 75.07
+                        },
+                        "min": {
+                            "before": 229.463,
+                            "after": 38.119,
+                            "difference": -191.344,
+                            "improvement_percent": 83.39
+                        },
+                        "max": {
+                            "before": 497.608,
+                            "after": 127.13,
+                            "difference": -370.478,
+                            "improvement_percent": 74.45
+                        },
+                        "median": {
+                            "before": 263.347,
+                            "after": 69.787,
+                            "difference": -193.56,
+                            "improvement_percent": 73.5
+                        },
+                        "p95": {
+                            "before": 369.735,
+                            "after": 114.667,
+                            "difference": -255.068,
+                            "improvement_percent": 68.99
+                        }
+                    }
+                },
+                "memory_consumption_mb": {
+                    "before": {
+                        "average": 12.675773999999995,
+                        "min": 12.675774,
+                        "max": 12.675774,
+                        "median": 12.675774,
+                        "p95": 12.675774
+                    },
+                    "after": {
+                        "average": 3.486785999999998,
+                        "min": 3.486786,
+                        "max": 3.486786,
+                        "median": 3.486786,
+                        "p95": 3.486786
+                    },
+                    "comparison": {
+                        "average": {
+                            "before": 12.6758,
+                            "after": 3.4868,
+                            "difference": -9.189,
+                            "improvement_percent": 72.49
+                        },
+                        "min": {
+                            "before": 12.6758,
+                            "after": 3.4868,
+                            "difference": -9.189,
+                            "improvement_percent": 72.49
+                        },
+                        "max": {
+                            "before": 12.6758,
+                            "after": 3.4868,
+                            "difference": -9.189,
+                            "improvement_percent": 72.49
+                        },
+                        "median": {
+                            "before": 12.6758,
+                            "after": 3.4868,
+                            "difference": -9.189,
+                            "improvement_percent": 72.49
+                        },
+                        "p95": {
+                            "before": 12.6758,
+                            "after": 3.4868,
+                            "difference": -9.189,
+                            "improvement_percent": 72.49
+                        }
+                    }
+                }
+            }
+        },
+        "admin_dashboard": {
+            "title": "GET /admin/dashboard",
+            "requests": {
+                "before": {
+                    "measured": 30,
+                    "successful": 30,
+                    "failed": 0
+                },
+                "after": {
+                    "measured": 30,
+                    "successful": 30,
+                    "failed": 0
+                }
+            },
+            "metrics": {
+                "database_queries": {
+                    "before": {
+                        "average": 5,
+                        "min": 5,
+                        "max": 5,
+                        "median": 5,
+                        "p95": 5
+                    },
+                    "after": {
+                        "average": 5,
+                        "min": 5,
+                        "max": 5,
+                        "median": 5,
+                        "p95": 5
+                    },
+                    "comparison": {
+                        "average": {
+                            "before": 5,
+                            "after": 5,
+                            "difference": 0,
+                            "improvement_percent": 0
+                        },
+                        "min": {
+                            "before": 5,
+                            "after": 5,
+                            "difference": 0,
+                            "improvement_percent": 0
+                        },
+                        "max": {
+                            "before": 5,
+                            "after": 5,
+                            "difference": 0,
+                            "improvement_percent": 0
+                        },
+                        "median": {
+                            "before": 5,
+                            "after": 5,
+                            "difference": 0,
+                            "improvement_percent": 0
+                        },
+                        "p95": {
+                            "before": 5,
+                            "after": 5,
+                            "difference": 0,
+                            "improvement_percent": 0
+                        }
+                    }
+                },
+                "response_time_ms": {
+                    "before": {
+                        "average": 1312.4661333333336,
+                        "min": 1134.157,
+                        "max": 2469.471,
+                        "median": 1186.1799999999998,
+                        "p95": 2181.109
+                    },
+                    "after": {
+                        "average": 129.88973333333334,
+                        "min": 73.623,
+                        "max": 257.158,
+                        "median": 125.124,
+                        "p95": 194.939
+                    },
+                    "comparison": {
+                        "average": {
+                            "before": 1312.466,
+                            "after": 129.89,
+                            "difference": -1182.576,
+                            "improvement_percent": 90.1
+                        },
+                        "min": {
+                            "before": 1134.157,
+                            "after": 73.623,
+                            "difference": -1060.534,
+                            "improvement_percent": 93.51
+                        },
+                        "max": {
+                            "before": 2469.471,
+                            "after": 257.158,
+                            "difference": -2212.313,
+                            "improvement_percent": 89.59
+                        },
+                        "median": {
+                            "before": 1186.18,
+                            "after": 125.124,
+                            "difference": -1061.056,
+                            "improvement_percent": 89.45
+                        },
+                        "p95": {
+                            "before": 2181.109,
+                            "after": 194.939,
+                            "difference": -1986.17,
+                            "improvement_percent": 91.06
+                        }
+                    }
+                },
+                "memory_consumption_mb": {
+                    "before": {
+                        "average": 10.448081733333334,
+                        "min": 10.448074,
+                        "max": 10.448082,
+                        "median": 10.448082,
+                        "p95": 10.448082
+                    },
+                    "after": {
+                        "average": 3.192757,
+                        "min": 3.192757,
+                        "max": 3.192757,
+                        "median": 3.192757,
+                        "p95": 3.192757
+                    },
+                    "comparison": {
+                        "average": {
+                            "before": 10.4481,
+                            "after": 3.1928,
+                            "difference": -7.2553,
+                            "improvement_percent": 69.44
+                        },
+                        "min": {
+                            "before": 10.4481,
+                            "after": 3.1928,
+                            "difference": -7.2553,
+                            "improvement_percent": 69.44
+                        },
+                        "max": {
+                            "before": 10.4481,
+                            "after": 3.1928,
+                            "difference": -7.2553,
+                            "improvement_percent": 69.44
+                        },
+                        "median": {
+                            "before": 10.4481,
+                            "after": 3.1928,
+                            "difference": -7.2553,
+                            "improvement_percent": 69.44
+                        },
+                        "p95": {
+                            "before": 10.4481,
+                            "after": 3.1928,
+                            "difference": -7.2553,
+                            "improvement_percent": 69.44
+                        }
+                    }
+                }
+            }
+        },
+        "tasks_index": {
+            "title": "GET /tasks",
+            "requests": {
+                "before": {
+                    "measured": 30,
+                    "successful": 30,
+                    "failed": 0
+                },
+                "after": {
+                    "measured": 30,
+                    "successful": 30,
+                    "failed": 0
+                }
+            },
+            "metrics": {
+                "database_queries": {
+                    "before": {
+                        "average": 10,
+                        "min": 10,
+                        "max": 10,
+                        "median": 10,
+                        "p95": 10
+                    },
+                    "after": {
+                        "average": 7,
+                        "min": 7,
+                        "max": 7,
+                        "median": 7,
+                        "p95": 7
+                    },
+                    "comparison": {
+                        "average": {
+                            "before": 10,
+                            "after": 7,
+                            "difference": -3,
+                            "improvement_percent": 30
+                        },
+                        "min": {
+                            "before": 10,
+                            "after": 7,
+                            "difference": -3,
+                            "improvement_percent": 30
+                        },
+                        "max": {
+                            "before": 10,
+                            "after": 7,
+                            "difference": -3,
+                            "improvement_percent": 30
+                        },
+                        "median": {
+                            "before": 10,
+                            "after": 7,
+                            "difference": -3,
+                            "improvement_percent": 30
+                        },
+                        "p95": {
+                            "before": 10,
+                            "after": 7,
+                            "difference": -3,
+                            "improvement_percent": 30
+                        }
+                    }
+                },
+                "response_time_ms": {
+                    "before": {
+                        "average": 71.52843333333335,
+                        "min": 55.747,
+                        "max": 113.206,
+                        "median": 70.974,
+                        "p95": 94.089
+                    },
+                    "after": {
+                        "average": 82.86740000000002,
+                        "min": 50.999,
+                        "max": 196.761,
+                        "median": 72.87450000000001,
+                        "p95": 133.87
+                    },
+                    "comparison": {
+                        "average": {
+                            "before": 71.528,
+                            "after": 82.867,
+                            "difference": 11.339,
+                            "improvement_percent": -15.85
+                        },
+                        "min": {
+                            "before": 55.747,
+                            "after": 50.999,
+                            "difference": -4.748,
+                            "improvement_percent": 8.52
+                        },
+                        "max": {
+                            "before": 113.206,
+                            "after": 196.761,
+                            "difference": 83.555,
+                            "improvement_percent": -73.81
+                        },
+                        "median": {
+                            "before": 70.974,
+                            "after": 72.875,
+                            "difference": 1.901,
+                            "improvement_percent": -2.68
+                        },
+                        "p95": {
+                            "before": 94.089,
+                            "after": 133.87,
+                            "difference": 39.781,
+                            "improvement_percent": -42.28
+                        }
+                    }
+                },
+                "memory_consumption_mb": {
+                    "before": {
+                        "average": 3.8334210000000017,
+                        "min": 3.823578,
+                        "max": 3.882439,
+                        "median": 3.823586,
+                        "p95": 3.882439
+                    },
+                    "after": {
+                        "average": 3.736069,
+                        "min": 3.736069,
+                        "max": 3.736069,
+                        "median": 3.736069,
+                        "p95": 3.736069
+                    },
+                    "comparison": {
+                        "average": {
+                            "before": 3.8334,
+                            "after": 3.7361,
+                            "difference": -0.0974,
+                            "improvement_percent": 2.54
+                        },
+                        "min": {
+                            "before": 3.8236,
+                            "after": 3.7361,
+                            "difference": -0.0875,
+                            "improvement_percent": 2.29
+                        },
+                        "max": {
+                            "before": 3.8824,
+                            "after": 3.7361,
+                            "difference": -0.1464,
+                            "improvement_percent": 3.77
+                        },
+                        "median": {
+                            "before": 3.8236,
+                            "after": 3.7361,
+                            "difference": -0.0875,
+                            "improvement_percent": 2.29
+                        },
+                        "p95": {
+                            "before": 3.8824,
+                            "after": 3.7361,
+                            "difference": -0.1464,
+                            "improvement_percent": 3.77
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "security_issues": {
+        "before": null,
+        "after": null,
+        "improvement_percent": null,
+        "note": "Not measured (no human-validated unresolved security findings); kept as null/N/A, not zero."
+    }
+}

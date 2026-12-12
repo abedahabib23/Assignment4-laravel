@@ -9,6 +9,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -26,36 +27,43 @@ class AdminController extends Controller
 
         $user = Auth::user();
 
-        // Get all tasks for the authenticated user
-        $allTasks = Task::where('user_id', $user->id)->get();
+        // All figures are computed by the database over the admin's own (non soft-deleted) tasks,
+        // the same scope as before, instead of hydrating every task and looping in PHP.
+        $ownTasks = fn () => Task::query()->toBase()->where('user_id', $user->id);
 
-        // Basic statistics
-        $totalTasks = $allTasks->count();
-        $completedTasks = $allTasks->where('is_completed', 1)->count();
+        $today = Carbon::today();
+        $tomorrow = Carbon::today()->addDay();
+
+        // Basic statistics and "completed today" in a single aggregate query.
+        $stats = $ownTasks()->selectRaw(
+            'COUNT(*) as total,
+             COALESCE(SUM(CASE WHEN is_completed = ? THEN 1 ELSE 0 END), 0) as completed,
+             COALESCE(SUM(CASE WHEN is_completed = ? AND updated_at >= ? AND updated_at < ? THEN 1 ELSE 0 END), 0) as completed_today',
+            // is_completed is bound (not written as the literal 1) so the query also runs on PostgreSQL's boolean type.
+            [true, true, $today->toDateTimeString(), $tomorrow->toDateTimeString()]
+        )->first();
+
+        $totalTasks = (int) $stats->total;
+        $completedTasks = (int) $stats->completed;
         $pendingTasks = $totalTasks - $completedTasks;
         $completionRate = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100) : 0;
+        $todayCompleted = (int) $stats->completed_today;
 
-        // Today's completed tasks
-        $todayCompleted = $allTasks->filter(function ($task) {
-            return $task->is_completed &&
-                   $task->updated_at &&
-                   Carbon::parse($task->updated_at)->isToday();
-        })->count();
+        // The tasks table has no due_date or priority column (known limitation), so overdue is
+        // always 0 and the priority breakdown is all zeros, exactly as before.
+        $overdueTasks = 0;
 
-        // Overdue tasks
-        $overdueTasks = $allTasks->filter(function ($task) {
-            if (!$task->due_date || $task->is_completed) return false;
-            return Carbon::parse($task->due_date)->lt(Carbon::now());
-        })->count();
+        // Average completion time (in days). Same formula as before (including its sign), but only
+        // two timestamp columns of completed tasks are read - no models are hydrated.
+        $completedDates = $ownTasks()
+            ->where('is_completed', 1)
+            ->whereNotNull('created_at')
+            ->whereNotNull('updated_at')
+            ->get(['created_at', 'updated_at']);
 
-        // Average completion time (in days)
-        $completedWithDates = $allTasks->filter(function ($task) {
-            return $task->is_completed && $task->created_at && $task->updated_at;
-        });
-
-        $avgCompletionTime = $completedWithDates->count() > 0
-            ? round($completedWithDates->avg(function ($task) {
-                return Carbon::parse($task->updated_at)->diffInDays(Carbon::parse($task->created_at));
+        $avgCompletionTime = $completedDates->isNotEmpty()
+            ? round($completedDates->avg(function ($row) {
+                return Carbon::parse($row->updated_at)->diffInDays(Carbon::parse($row->created_at));
             }))
             : 0;
 
@@ -65,55 +73,55 @@ class AdminController extends Controller
             'pending' => $pendingTasks
         ];
 
-        // Priority breakdown
+        // Priority breakdown (no priority column: every count is 0).
         $priorityData = [
-            'low' => $allTasks->where('priority', 'low')->count(),
-            'medium' => $allTasks->where('priority', 'medium')->count(),
-            'high' => $allTasks->where('priority', 'high')->count(),
+            'low' => 0,
+            'medium' => 0,
+            'high' => 0,
         ];
 
-        // Tasks created over time (last 30 days)
+        // Tasks created over time (last 30 days, today included): one grouped query instead of
+        // filtering the whole collection once per day.
+        $createdPerDay = $ownTasks()
+            ->where('created_at', '>=', Carbon::today()->subDays(29)->toDateTimeString())
+            ->where('created_at', '<', $tomorrow->toDateTimeString())
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as aggregate')
+            ->groupByRaw('DATE(created_at)')
+            ->pluck('aggregate', 'day');
+
         $timelineData = [];
         for ($i = 29; $i >= 0; $i--) {
             $date = Carbon::now()->subDays($i);
-            $dateStr = $date->format('Y-m-d');
-            $count = $allTasks->filter(function ($task) use ($dateStr) {
-                return $task->created_at &&
-                       Carbon::parse($task->created_at)->format('Y-m-d') === $dateStr;
-            })->count();
 
             $timelineData[] = [
                 'date' => $date->format('M d'),
-                'count' => $count
+                'count' => (int) ($createdPerDay[$date->format('Y-m-d')] ?? 0)
             ];
         }
 
-        // Completion rate by priority
+        // Without a priority column every task used to fall in the "medium" bucket, so its
+        // completion rate equals the overall rate and the other buckets are empty (0).
         $completionByPriority = [
-            'low' => $this->getCompletionRateByPriority($allTasks, 'low'),
-            'medium' => $this->getCompletionRateByPriority($allTasks, 'medium'),
-            'high' => $this->getCompletionRateByPriority($allTasks, 'high'),
+            'low' => 0,
+            'medium' => $completionRate,
+            'high' => 0,
         ];
 
-        // Tag distribution (top 10)
-        $tagCounts = [];
-        foreach ($allTasks as $task) {
-            if ($task->tags) {
-                foreach ($task->tags as $tag) {
-                    $tagName = $tag->name;
-                    if (!isset($tagCounts[$tagName])) {
-                        $tagCounts[$tagName] = 0;
-                    }
-                    $tagCounts[$tagName]++;
-                }
-            }
-        }
-
-
-        $customers = User::where('role', 'customer')->get();
-
-        arsort($tagCounts);
-        $topTags = array_slice($tagCounts, 0, 10, true);
+        // Tag distribution (top 10): ordered by usage, ties by first use (task id, then tag id).
+        $topTags = DB::table('tag_task')
+            ->join('tags', 'tags.id', '=', 'tag_task.tag_id')
+            ->join('tasks', 'tasks.id', '=', 'tag_task.task_id')
+            ->where('tasks.user_id', $user->id)
+            ->whereNull('tasks.deleted_at')
+            ->groupBy('tags.id', 'tags.name')
+            ->selectRaw('tags.name as name, COUNT(*) as uses, MIN(tag_task.task_id) as first_task')
+            ->orderByDesc('uses')
+            ->orderBy('first_task')
+            ->orderBy('tags.id')
+            ->limit(10)
+            ->get()
+            ->mapWithKeys(fn ($row) => [$row->name => (int) $row->uses])
+            ->all();
 
         return view('admin.index', compact(
             'totalTasks',
@@ -127,28 +135,9 @@ class AdminController extends Controller
             'priorityData',
             'timelineData',
             'completionByPriority',
-            'topTags',
-            'customers'
+            'topTags'
         ));
     }
-
-    /**
-     * Calculate completion rate for a specific priority.
-     */
-    private function getCompletionRateByPriority($tasks, $priority)
-    {
-        $priorityTasks = $tasks->filter(function ($task) use ($priority) {
-            return ($task->priority ?? 'medium') === $priority;
-        });
-
-        if ($priorityTasks->count() === 0) {
-            return 0;
-        }
-
-        $completed = $priorityTasks->where('is_completed', 1)->count();
-        return round(($completed / $priorityTasks->count()) * 100);
-    }
-
 
     public function showAllusers(){
           $users = User::latest()->paginate(10);

@@ -1,0 +1,130 @@
+<?php
+/**
+ * Builds the BEFORE vs AFTER comparison from the two raw CSV files (never from the JSON summaries)
+ * and cross-checks the result against before.json / after.json.
+ *
+ *   php benchmarks/compare.php
+ *
+ * Writes comparison.json, comparison.csv, comparison.md next to this file. Benchmark-only code.
+ *
+ * Difference           = After - Before
+ * Improvement (%)      = (Before - After) / Before * 100      (N/A when Before is missing or 0)
+ * Statistics are computed over the measured, successful requests of each endpoint only.
+ */
+$dir = __DIR__;
+
+function load_rows(string $file): array
+{
+    $fh = fopen($file, 'r');
+    $head = fgetcsv($fh, 0, ',', '"', '');
+    $rows = [];
+    while (($r = fgetcsv($fh, 0, ',', '"', '')) !== false) {
+        $rows[] = array_combine($head, $r);
+    }
+    fclose($fh);
+    return $rows;
+}
+
+function stats(array $v): array
+{
+    sort($v);
+    $n = count($v);
+    $avg = array_sum($v) / $n;
+    $median = $n % 2 ? $v[intdiv($n, 2)] : ($v[$n / 2 - 1] + $v[$n / 2]) / 2;
+    return ['average' => $avg, 'min' => $v[0], 'max' => $v[$n - 1], 'median' => $median, 'p95' => $v[(int) ceil(0.95 * $n) - 1]];
+}
+
+function improvement(?float $before, ?float $after): ?float
+{
+    if ($before === null || $after === null || $before == 0.0) {
+        return null;
+    }
+    return ($before - $after) / $before * 100;
+}
+
+$endpoints = [
+    'customer_dashboard' => 'GET /dashboard (primary)',
+    'admin_dashboard' => 'GET /admin/dashboard',
+    'tasks_index' => 'GET /tasks',
+];
+$metrics = [
+    'database_queries' => ['db_queries', 'queries', 3],
+    'response_time_ms' => ['response_time_ms', 'ms', 3],
+    'memory_consumption_mb' => ['peak_memory_mb', 'MB', 4],
+];
+$labels = ['before' => load_rows("$dir/before-raw.csv"), 'after' => load_rows("$dir/after-raw.csv")];
+$json = ['before' => json_decode(file_get_contents("$dir/before.json"), true), 'after' => json_decode(file_get_contents("$dir/after.json"), true)];
+
+$out = ['formula' => ['difference' => 'after - before', 'improvement_percent' => '(before - after) / before * 100; null when before is 0 or missing'], 'endpoints' => []];
+$csv = [['endpoint', 'metric', 'statistic', 'unit', 'before', 'after', 'difference', 'improvement_percent']];
+$mismatch = 0;
+
+foreach ($endpoints as $key => $title) {
+    $e = ['title' => $title, 'requests' => [], 'metrics' => []];
+    foreach ($labels as $label => $rows) {
+        $meas = array_filter($rows, fn ($r) => $r['endpoint'] === $key && $r['phase'] === 'measured');
+        $ok = array_filter($meas, fn ($r) => $r['ok'] === '1');
+        $e['requests'][$label] = ['measured' => count($meas), 'successful' => count($ok), 'failed' => count($meas) - count($ok)];
+        foreach ($metrics as $mk => [$col, $unit, $prec]) {
+            $s = stats(array_map('floatval', array_column($ok, $col)));
+            $sec = $key === 'customer_dashboard' ? $json[$label]['primary_endpoint_details'] : $json[$label]['additional_endpoints'][$key];
+            foreach ($s as $st => $val) { // cross-check with the summary written by run.php
+                if (abs(round($val, $prec) - round((float) $sec[$mk][$st], $prec)) > 1e-9) { $mismatch++; echo "MISMATCH $label $key $mk $st\n"; }
+            }
+            $e['metrics'][$mk][$label] = $s;
+        }
+    }
+    foreach ($metrics as $mk => [, $unit, $prec]) {
+        foreach (['average', 'min', 'max', 'median', 'p95'] as $st) {
+            $b = $e['metrics'][$mk]['before'][$st];
+            $a = $e['metrics'][$mk]['after'][$st];
+            $imp = improvement($b, $a);
+            $e['metrics'][$mk]['comparison'][$st] = [
+                'before' => round($b, $prec), 'after' => round($a, $prec), 'difference' => round($a - $b, $prec),
+                'improvement_percent' => $imp === null ? null : round($imp, 2),
+            ];
+            $csv[] = [$key, $mk, $st, $unit, round($b, $prec), round($a, $prec), round($a - $b, $prec), $imp === null ? 'N/A' : round($imp, 2)];
+        }
+    }
+    $out['endpoints'][$key] = $e;
+}
+// security_issues: unavailable in both runs -> N/A, never 0
+$out['security_issues'] = ['before' => $json['before']['security_issues'], 'after' => $json['after']['security_issues'], 'improvement_percent' => null, 'note' => 'Not measured (no human-validated unresolved security findings); kept as null/N/A, not zero.'];
+$csv[] = ['primary', 'security_issues', 'value', 'issues', 'N/A', 'N/A', 'N/A', 'N/A'];
+
+file_put_contents("$dir/comparison.json", json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+$fh = fopen("$dir/comparison.csv", 'w');
+foreach ($csv as $r) { fputcsv($fh, $r, ',', '"', ''); }
+fclose($fh);
+
+// ------------------------------------------------------------ Markdown
+$fmt = fn ($v, $p = 4) => $v === null ? 'N/A' : rtrim(rtrim(number_format($v, $p, '.', ''), '0'), '.');
+$pc = fn ($v) => $v === null ? 'N/A' : ($v > 0 ? '+' : '') . number_format($v, 1) . '%';
+$md = "# BEFORE vs AFTER comparison\n\n";
+$md .= "Generated by `benchmarks/compare.php` from `before-raw.csv` and `after-raw.csv` (cross-checked against `before.json` / `after.json`: $mismatch mismatches).\n\n";
+$md .= "`Difference = After - Before`; `Improvement % = (Before - After) / Before * 100`. A **positive** improvement means the value went down (better); a **negative** one means it got worse.\n\n";
+$md .= "Statistics use the 30 measured requests per endpoint (5 warm-ups excluded, no outliers removed). BEFORE commit `0e37b5d` (original app code `19e773a`), AFTER commit `" . substr($json['after']['git']['commit_sha'], 0, 7) . "`.\n\n";
+
+$p = $out['endpoints']['customer_dashboard']['metrics'];
+$md .= "## Primary endpoint: customer dashboard (`GET /dashboard`)\n\n| Metric | Before | After | Difference | Improvement % |\n|---|---|---|---|---|\n";
+foreach (['database_queries' => 'Database queries', 'response_time_ms' => 'Response time (ms, average)', 'memory_consumption_mb' => 'Peak PHP memory (MB)'] as $mk => $name) {
+    $c = $p[$mk]['comparison']['average'];
+    $md .= "| $name | {$fmt($c['before'])} | {$fmt($c['after'])} | {$fmt($c['difference'])} | {$pc($c['improvement_percent'])} |\n";
+}
+$md .= "| Security issues | N/A (null) | N/A (null) | N/A | N/A |\n\n";
+
+foreach ($endpoints as $key => $title) {
+    $e = $out['endpoints'][$key];
+    $md .= "## $title\n\nSuccessful requests: before {$e['requests']['before']['successful']}/{$e['requests']['before']['measured']}, after {$e['requests']['after']['successful']}/{$e['requests']['after']['measured']} (failed: {$e['requests']['before']['failed']} / {$e['requests']['after']['failed']}).\n\n";
+    $md .= "| Metric | Statistic | Before | After | Difference | Improvement % |\n|---|---|---|---|---|---|\n";
+    foreach (['database_queries' => 'DB queries', 'response_time_ms' => 'Response ms', 'memory_consumption_mb' => 'Peak memory MB'] as $mk => $name) {
+        foreach (['average', 'median', 'p95', 'min', 'max'] as $st) {
+            $c = $e['metrics'][$mk]['comparison'][$st];
+            $md .= "| $name | $st | {$fmt($c['before'])} | {$fmt($c['after'])} | {$fmt($c['difference'])} | {$pc($c['improvement_percent'])} |\n";
+        }
+    }
+    $md .= "\n";
+}
+file_put_contents("$dir/comparison.md", rtrim($md) . "\n");
+echo "cross-check mismatches: $mismatch\nwritten: comparison.json, comparison.csv, comparison.md\n";
+exit($mismatch === 0 ? 0 : 1);

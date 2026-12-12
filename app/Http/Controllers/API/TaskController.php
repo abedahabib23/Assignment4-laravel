@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Events\TaskCreated;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TaskFilterRequest;
 use App\Http\Requests\TaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
@@ -66,14 +67,15 @@ class TaskController extends Controller
      * )
     */
 
-    public function index(Request $request)
+    public function index(TaskFilterRequest $request)
 {
-    $tasksQuery = Task::query();
+    // TaskResource exposes notes, tags and their counts, so load both relations explicitly.
+    $tasksQuery = Task::query()->with(['tags', 'notes']);
 
     // Search, filter, sort
     $tasksQuery->search($request->search)
                ->completed($request->is_completed)
-               ->withTags($request->tags)
+               ->withTags($request->validated('tags'))
                ->sortByColumn($request->sort_by, $request->sort_order ?? 'desc');
 
     // Filter by user_id if provided (teacher)
@@ -155,7 +157,7 @@ class TaskController extends Controller
 
     public function store(TaskRequest $request)
     {
-        DB::transaction(function () use ($request) {
+        return DB::transaction(function () use ($request) {
             $task = Task::create([
                 ...$request->validated(),
                 'user_id' => auth()->id(),

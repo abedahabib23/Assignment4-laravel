@@ -1,0 +1,31 @@
+{
+    "note": "SQL statements of ONE extra (unmeasured) request per endpoint, bindings not included",
+    "queries": {
+        "after-customer_dashboard-sqlcapture": [
+            "select * from \"users\" where \"id\" = ? limit 1",
+            "select COUNT(*) as total, COALESCE(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END), 0) as completed from \"tasks\" where \"tasks\".\"deleted_at\" is null and \"user_id\" = ? limit 1",
+            "select \"id\", \"title\", \"description\", \"is_completed\", \"user_id\", \"created_at\", \"updated_at\" from \"tasks\" where \"user_id\" = ? and \"tasks\".\"deleted_at\" is null order by \"updated_at\" desc, \"id\" asc limit 5",
+            "select \"tasks\".*, \"task_user\".\"user_id\" as \"pivot_user_id\", \"task_user\".\"task_id\" as \"pivot_task_id\", \"task_user\".\"status\" as \"pivot_status\", \"task_user\".\"created_at\" as \"pivot_created_at\", \"task_user\".\"updated_at\" as \"pivot_updated_at\" from \"tasks\" inner join \"task_user\" on \"tasks\".\"id\" = \"task_user\".\"task_id\" where \"task_user\".\"user_id\" = ? and \"tasks\".\"deleted_at\" is null order by \"created_at\" desc limit 5",
+            "select * from \"users\" where \"users\".\"id\" in (1, 2, 14, 22)",
+            "select \"users\".*, \"task_user\".\"task_id\" as \"pivot_task_id\", \"task_user\".\"user_id\" as \"pivot_user_id\", \"task_user\".\"status\" as \"pivot_status\", \"task_user\".\"created_at\" as \"pivot_created_at\", \"task_user\".\"updated_at\" as \"pivot_updated_at\" from \"users\" inner join \"task_user\" on \"users\".\"id\" = \"task_user\".\"user_id\" where \"task_user\".\"task_id\" in (541, 645, 1002, 3219, 3548)",
+            "select * from \"notifications\" where \"notifications\".\"notifiable_type\" = ? and \"notifications\".\"notifiable_id\" = ? and \"notifications\".\"notifiable_id\" is not null and \"read_at\" is null order by \"created_at\" desc limit 5",
+            "select count(*) as aggregate from \"notifications\" where \"notifications\".\"notifiable_type\" = ? and \"notifications\".\"notifiable_id\" = ? and \"notifications\".\"notifiable_id\" is not null and \"read_at\" is null"
+        ],
+        "after-admin_dashboard-sqlcapture": [
+            "select * from \"users\" where \"id\" = ? limit 1",
+            "select COUNT(*) as total,\n             COALESCE(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END), 0) as completed,\n             COALESCE(SUM(CASE WHEN is_completed = 1 AND updated_at >= ? AND updated_at < ? THEN 1 ELSE 0 END), 0) as completed_today from \"tasks\" where \"tasks\".\"deleted_at\" is null and \"user_id\" = ? limit 1",
+            "select \"created_at\", \"updated_at\" from \"tasks\" where \"tasks\".\"deleted_at\" is null and \"user_id\" = ? and \"is_completed\" = ? and \"created_at\" is not null and \"updated_at\" is not null",
+            "select DATE(created_at) as day, COUNT(*) as aggregate from \"tasks\" where \"tasks\".\"deleted_at\" is null and \"user_id\" = ? and \"created_at\" >= ? and \"created_at\" < ? group by DATE(created_at)",
+            "select tags.name as name, COUNT(*) as uses, MIN(tag_task.task_id) as first_task from \"tag_task\" inner join \"tags\" on \"tags\".\"id\" = \"tag_task\".\"tag_id\" inner join \"tasks\" on \"tasks\".\"id\" = \"tag_task\".\"task_id\" where \"tasks\".\"user_id\" = ? and \"tasks\".\"deleted_at\" is null group by \"tags\".\"id\", \"tags\".\"name\" order by \"uses\" desc, \"first_task\" asc, \"tags\".\"id\" asc limit 10"
+        ],
+        "after-tasks_index-sqlcapture": [
+            "select * from \"users\" where \"id\" = ? limit 1",
+            "select count(*) as aggregate from \"tasks\" where \"user_id\" = ? and \"tasks\".\"deleted_at\" is null",
+            "select * from \"tasks\" where \"user_id\" = ? and \"tasks\".\"deleted_at\" is null order by \"created_at\" desc limit 10 offset 0",
+            "select \"tags\".*, \"tag_task\".\"task_id\" as \"pivot_task_id\", \"tag_task\".\"tag_id\" as \"pivot_tag_id\" from \"tags\" inner join \"tag_task\" on \"tags\".\"id\" = \"tag_task\".\"tag_id\" where \"tag_task\".\"task_id\" in (867, 930, 973, 1067, 1112, 1130, 1167, 1277, 1331, 1611)",
+            "select COUNT(*) as total, COALESCE(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END), 0) as completed from \"tasks\" where \"tasks\".\"deleted_at\" is null and \"user_id\" = ? limit 1",
+            "select * from \"notifications\" where \"notifications\".\"notifiable_type\" = ? and \"notifications\".\"notifiable_id\" = ? and \"notifications\".\"notifiable_id\" is not null and \"read_at\" is null order by \"created_at\" desc limit 5",
+            "select count(*) as aggregate from \"notifications\" where \"notifications\".\"notifiable_type\" = ? and \"notifications\".\"notifiable_id\" = ? and \"notifications\".\"notifiable_id\" is not null and \"read_at\" is null"
+        ]
+    }
+}

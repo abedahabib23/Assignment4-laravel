@@ -16,7 +16,8 @@ class NoteController extends Controller
      */
     public function index()
     {
-     $notes = Note::with('task')->paginate(10);
+     // The JSON embeds the related task together with its tags and notes (existing API contract).
+     $notes = Note::with(['task.tags', 'task.notes'])->paginate(10);
 return $this->successResponse([
     'data' => $notes->items(),
     'meta' => [
@@ -51,7 +52,7 @@ return $this->successResponse([
      */
     public function show(string $id)
     {
-            $note = Note::with('task')->find($id);
+            $note = Note::with(['task.tags', 'task.notes'])->find($id);
 
     if (!$note) {
         return $this->errorResponse('Note not found', 404);

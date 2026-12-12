@@ -42,18 +42,8 @@ public function assignees()
 }
 
 
-    /**
-     * Boot method to apply global scopes
-     */
-    protected static function booted()
-    {
-        // دائمًا eager load Tags و Notes
-        static::addGlobalScope('withRelations', function (Builder $query) {
-            $query->with(['tags', 'notes']);
-        });
-    }
-
- // In your Task model
+    // Relations (tags, notes) are intentionally NOT eager-loaded globally: callers that render them
+    // must request them explicitly with ->with(['tags', 'notes']).
 
 
 
