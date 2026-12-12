@@ -57,14 +57,20 @@ class TaskController extends Controller
         $tasks = $query->paginate(10)->withQueryString();
 
         // Calculate statistics
-        $allTasks = Task::query();
+        // One aggregate query over the same visibility scope. (The previous code reused a single
+        // builder, so the where clauses accumulated and "pending" was always 0.)
+        $statsQuery = Task::query()->toBase();
         if ($user->role->value === 'teacher') {
-            $allTasks->where('user_id', $user->id);
+            $statsQuery->where('user_id', $user->id);
         }
 
-        $totalTasks = $allTasks->count();
-        $completedTasks = $allTasks->where('is_completed', 1)->count();
-        $pendingTasks = $allTasks->where('is_completed', 0)->count();
+        $stats = $statsQuery
+            ->selectRaw('COUNT(*) as total, COALESCE(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END), 0) as completed')
+            ->first();
+
+        $totalTasks = (int) $stats->total;
+        $completedTasks = (int) $stats->completed;
+        $pendingTasks = $totalTasks - $completedTasks;
         $completionRate = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100) : 0;
 
 
