@@ -1,7 +1,7 @@
 # Database Report
 
 ## 1. Environment
-SQLite 3.53.4 (default in `.env.example`), 18 migrations after this work (17 original + 1 new). The Dockerfile uses MySQL 8, which was **not** tested here. Skill used: `laravel-database-optimization` (invoked with the Skill tool).
+SQLite 3.53.4 (default in `.env.example`), 18 migrations after this work (17 original + 1 new). The Dockerfile uses MySQL 8 and a local PostgreSQL 18 is available; neither was used for measurements (see section 6). Skill used: `laravel-database-optimization` (invoked with the Skill tool).
 
 Main tables: `users` (`role` enum column), `tasks` (soft deletes), `notes`, `tags`, `tag_task`, `task_user` (pivot `status`), `roles`, `permissions`, `role_user`, `permission_role`, `notifications`.
 
@@ -41,11 +41,24 @@ Captured with a script on a disposable SQLite file (engine file verified with `P
 
 Source: [comparison.md](../benchmarks/comparison.md).
 
-## 6. SQLite vs MySQL
-Plans above are SQLite's. InnoDB already creates an index for each foreign key constraint, so on MySQL the single-column indexes of this migration may duplicate existing ones; that was **not tested** and should be checked (`SHOW INDEX`) before applying it there. The SQL used in the fixes (`COUNT`, `SUM(CASE)`, `DATE()`, joins) is standard, but only SQLite was run.
+## 6. SQLite, MySQL and PostgreSQL
+Everything measured in this project (tests, benchmark, `EXPLAIN QUERY PLAN`) ran on **SQLite only**.
+
+**PostgreSQL (local, version 18, PHP `pdo_pgsql` enabled).** The project is prepared for it: `config/database.php` already has the `pgsql` connection and the settings are in [`.env.pgsql.example`](../.env.pgsql.example) (copy the `DB_*` lines into your own `.env`, create the database, run `php artisan migrate --seed`).
+
+What was done for PostgreSQL, by **code review, not by running it**:
+- Found and fixed one real incompatibility in my own fixes (commit `9fda548`): `is_completed` is a `boolean` column, and PostgreSQL rejects `is_completed = 1` (`boolean = integer`) while SQLite accepts it. Three controllers (`Web/TaskController`, `Web/UserDashboardController`, `Web/AdminController`) now pass the value as a binding. The PHPUnit suite still passes on SQLite (75 tests).
+- Reviewed the other raw SQL: `COUNT`, `SUM(CASE ...)`, `DATE(created_at)` with `GROUP BY DATE(created_at)`, and the top-tags join with `GROUP BY tags.id, tags.name` are valid PostgreSQL.
+- PostgreSQL, like SQLite, does **not** create indexes for foreign keys automatically, so the F05 migration is expected to matter there too (InnoDB/MySQL does create them, so it may duplicate indexes on MySQL).
+
+**Not done yet (status: unverified on PostgreSQL):** running the migrations, loading pages, `EXPLAIN (ANALYZE)` before and after the F05 indexes, and a benchmark. Until that is run, no PostgreSQL result is claimed in this report. To produce the evidence:
+```powershell
+php artisan migrate --seed
+```
+then open `/dashboard`, `/admin/dashboard` and `/tasks`, and in `psql` run for example `EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM notes WHERE task_id = 1;` with and without the migration `2026_12_12_120000_add_foreign_key_indexes.php`.
 
 ## 7. Remaining limitations and recommendations
 - No composite or `deleted_at` indexes were added (benefit not measured).
 - `tasks` still has no `priority` or `due_date` columns (finding F13), so those dashboard sections stay empty.
 - The seeder and RBAC tables are inconsistent with the `users.role` column (documented in `docs/FEATURES.md`).
-- Recommendation: test the migration and the new query shapes on MySQL with realistic data volume before production.
+- Recommendation: run the PostgreSQL checks in section 6, and test the migration and the new query shapes on MySQL, with realistic data volume before production.

@@ -65,6 +65,7 @@ Other endpoints: admin dashboard 1312.466 → 129.89 ms (+90.1%), memory +69.4%;
 | `30c4f9b` | fix: enforce task title validation during creation |
 | `27beb66` | docs: document validated fixes and regression test results |
 | `73f0f13` | perf: record after optimization benchmark results |
+| `9fda548` | fix: bind is_completed in raw SQL so statistics also run on PostgreSQL (added after the benchmark; found by code review for PostgreSQL, not measured) |
 
 (Documentation commits that follow are listed by `git log`.)
 
@@ -75,7 +76,7 @@ Authorization gaps, public debug routes, unenforced email verification, `TaskPol
 **Not production-ready.** Significant security observations are unresolved and unreviewed, MySQL and the new migration were not tested on production-like data, and authorization has no tests.
 
 ## 12. Limitations
-Single benchmark run on a Windows desktop with `php -S`; small synthetic dataset; SQLite only; no code coverage measurement; original security report and the 54 other findings not stored in the repository; one BEFORE repeat was attempted but failed for a harness reason (so only the AFTER noise was sampled).
+Single benchmark run on a Windows desktop with `php -S`; small synthetic dataset; SQLite only (PostgreSQL: code reviewed and one query fixed in `9fda548`, but not run; MySQL not run); no code coverage measurement; original security report and the 54 other findings not stored in the repository; one BEFORE repeat was attempted but failed for a harness reason (so only the AFTER noise was sampled).
 
 ## 13. Conclusion
 All eight selected issues are fixed with a test and a commit each, and the main dashboards are far lighter. The remaining work is mostly security and authorization, which was out of scope for this phase.
