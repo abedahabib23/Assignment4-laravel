@@ -22,8 +22,9 @@ class TaskRequest extends FormRequest
     public function rules(): array
     {
           return [
-            // 'title' => 'required|string|max:255',
-            'title' => 'sometimes|string|max:255', // ✅ بدل required
+            // Creation (POST) must send a title; partial updates (PUT/PATCH) may omit it, but a
+            // title that is sent can never be empty.
+            'title' => $this->isMethod('POST') ? 'required|string|max:255' : 'sometimes|required|string|max:255',
 
             'description' => 'nullable|string',
             'is_completed' => 'sometimes|boolean',
