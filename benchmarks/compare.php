@@ -125,6 +125,6 @@ foreach ($endpoints as $key => $title) {
     }
     $md .= "\n";
 }
-file_put_contents("$dir/comparison.md", $md);
+file_put_contents("$dir/comparison.md", rtrim($md) . "\n");
 echo "cross-check mismatches: $mismatch\nwritten: comparison.json, comparison.csv, comparison.md\n";
 exit($mismatch === 0 ? 0 : 1);
