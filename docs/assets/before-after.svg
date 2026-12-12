@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="970" height="550" viewBox="0 0 970 550">
-<rect width="970" height="550" fill="#000000"/>
-<rect x="0.5" y="0.5" width="969" height="549" rx="20" fill="#1C1C1C" stroke="#383838" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="650" viewBox="0 0 970 650">
+<rect width="970" height="650" fill="#000000"/>
+<rect x="0.5" y="0.5" width="969" height="649" rx="20" fill="#1C1C1C" stroke="#383838" stroke-width="1"/>
 <text x="938" y="56" text-anchor="end" font-size="28" font-weight="700" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">Before vs. After Optimization</text>
 <text x="938" y="86" text-anchor="end" font-size="17" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">نتائج مقارنة الأداء قبل التحسين وبعده</text>
 <text x="938" y="124" text-anchor="end" font-size="17" font-weight="700" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">Database Queries</text>
@@ -30,4 +30,10 @@
 <text x="32" y="450" text-anchor="start" font-size="14" font-weight="700" direction="ltr" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">N/A</text>
 <text x="938" y="478" text-anchor="end" font-size="14" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">After</text>
 <text x="32" y="478" text-anchor="start" font-size="14" font-weight="700" direction="ltr" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">N/A</text>
+<text x="938" y="524" text-anchor="end" font-size="17" font-weight="700" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">F09: Diagnostic Routes Open Outside Local</text>
+<text x="938" y="550" text-anchor="end" font-size="14" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">Before</text>
+<rect x="320" y="538" width="540" height="15" rx="7.5" fill="#DD7777"/>
+<text x="32" y="550" text-anchor="start" font-size="14" font-weight="700" direction="ltr" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">4 routes</text>
+<text x="938" y="578" text-anchor="end" font-size="14" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">After</text>
+<text x="32" y="578" text-anchor="start" font-size="14" font-weight="700" direction="ltr" font-family="'Segoe UI', Tahoma, Arial, sans-serif" fill="#FFFFFF">0 routes</text>
 </svg>

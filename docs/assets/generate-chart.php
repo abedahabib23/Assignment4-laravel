@@ -19,9 +19,13 @@ $groups = [
     ['title' => 'Response Time', 'before' => $avg('response_time_ms', 'before'), 'after' => $avg('response_time_ms', 'after'), 'unit' => 'ms', 'dec' => 2],
     ['title' => 'Memory Consumption', 'before' => $avg('memory_consumption_mb', 'before'), 'after' => $avg('memory_consumption_mb', 'after'), 'unit' => 'MB', 'dec' => 2],
     ['title' => 'Security Issues', 'before' => $cmp['security_issues']['before'], 'after' => $cmp['security_issues']['after'], 'unit' => 'Number of security issues', 'dec' => 0],
+    // Focused F09 result only (NOT an overall security count, which stays N/A above): diagnostic routes answering
+    // outside the local environment. Verified by tests/Feature/Security/DevelopmentRoutesTest.php: 4 reachable
+    // before (/test-mail and the three /api/test-pusher-* routes), 0 after (404).
+    ['title' => 'F09: Diagnostic Routes Open Outside Local', 'before' => 4, 'after' => 0, 'unit' => 'routes', 'dec' => 0],
 ];
 
-const W = 970, H = 550, PAD = 32, BAR_H = 15, BAR_MAX = 540, BAR_RIGHT = 860, COLORS = ['before' => '#DD7777', 'after' => '#389D7D'];
+const W = 970, H = 650, PAD = 32, BAR_H = 15, BAR_MAX = 540, BAR_RIGHT = 860, COLORS = ['before' => '#DD7777', 'after' => '#389D7D'];
 $esc = fn (string $s) => htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
 $font = "font-family=\"'Segoe UI', Tahoma, Arial, sans-serif\" fill=\"#FFFFFF\"";
 

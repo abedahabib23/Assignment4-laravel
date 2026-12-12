@@ -45,6 +45,8 @@ The BEFORE `/tasks` page showed Pending = 0; AFTER it shows 610 on all 35 reques
 
 ![Before vs. After](assets/before-after.png)
 
+The last group of the chart is the focused F09 result only (diagnostic routes reachable outside `local`: 4 before, 0 after, proven by `tests/Feature/Security/DevelopmentRoutesTest.php`). It is **not** an overall security count: the main `Security Issues` group stays N/A because no verified security baseline exists.
+
 ## 5. Measurement limits and noise
 - Single run of 5 + 30 requests, `php -S` (one process), Windows desktop with other programs running. Only the before/after ratio on the same machine is meaningful.
 - To see the noise I ran the **optimized code** two more times (raw files kept outside the repository): average response times were 80.6 / 81.5 ms (customer), 97.2 / 132.3 ms (admin) and 89.8 / 65.4 ms (tasks). So the tasks page varies between about 65 and 90 ms and its "−15.9%" is within that noise; **I cannot claim a speed-up or a slowdown there**. A repeat BEFORE run on the original code was attempted but failed because of my temporary checkout (missing built assets), so there is no second BEFORE sample.
