@@ -27,7 +27,7 @@ class AdminController extends Controller
         $user = Auth::user();
 
         // Get all tasks for the authenticated user
-        $allTasks = Task::where('user_id', $user->id)->get();
+        $allTasks = Task::with('tags')->where('user_id', $user->id)->get();
 
         // Basic statistics
         $totalTasks = $allTasks->count();

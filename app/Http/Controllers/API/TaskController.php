@@ -68,7 +68,8 @@ class TaskController extends Controller
 
     public function index(Request $request)
 {
-    $tasksQuery = Task::query();
+    // TaskResource exposes notes, tags and their counts, so load both relations explicitly.
+    $tasksQuery = Task::query()->with(['tags', 'notes']);
 
     // Search, filter, sort
     $tasksQuery->search($request->search)

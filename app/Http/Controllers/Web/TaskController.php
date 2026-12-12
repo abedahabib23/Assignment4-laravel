@@ -20,7 +20,8 @@ class TaskController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Task::query();
+        // The index view renders each task's tags, so load them in one query (notes are not shown).
+        $query = Task::query()->with('tags');
 
                 $this->authorize('viewAny', Task::class);
 
@@ -147,6 +148,7 @@ class TaskController extends Controller
     public function edit(Task $task)
     {
                 $this->authorize('update', $task);
+        $task->loadMissing('tags');
     $tags = Tag::all();
 
         // // Check authorization
