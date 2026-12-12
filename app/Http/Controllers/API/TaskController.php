@@ -155,7 +155,7 @@ class TaskController extends Controller
 
     public function store(TaskRequest $request)
     {
-        DB::transaction(function () use ($request) {
+        return DB::transaction(function () use ($request) {
             $task = Task::create([
                 ...$request->validated(),
                 'user_id' => auth()->id(),
