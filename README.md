@@ -43,7 +43,7 @@ Five skills in `.claude/skills/`: `laravel-owasp-security`, `laravel-performance
 Read-only audit with the skills, de-duplication of root causes, then validation with reproducible local evidence on a disposable database. Historical counts: 84 raw findings (security 9, performance 20, database 18, best practices 21, testing 16); 62 unique non-security findings after de-duplication. The nine security items are reported observations pending human review, not confirmed vulnerabilities.
 
 ## Findings summary
-Eight findings were selected and fixed; the rest, including the authorization gaps, are open. See [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md).
+Eight findings were selected and fixed, plus one focused security improvement (F09); the rest, including the authorization gaps, are open. See [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md).
 
 ## Implemented improvements
 
@@ -57,6 +57,7 @@ Eight findings were selected and fixed; the rest, including the authorization ga
 | F06 | SQL aggregation for the admin dashboard | `4c0e4c3` |
 | F07 | `?tags=1,2` filter works, validated | `3a89204` |
 | F08 | Title required on creation | `30c4f9b` |
+| F09 | `/test-mail` and `/api/test-pusher-config` only exist in the `local` environment (security) | `66426bb` |
 
 ## Before vs. After Optimization (customer dashboard, primary endpoint)
 
@@ -72,7 +73,7 @@ Single run (30 measured requests per endpoint) on a Windows desktop with `php -S
 ![Before vs. After Optimization](docs/assets/before-after.png)
 
 ## Testing results
-75 tests, 292 assertions, 0 failures, 0 skipped (PHPUnit 11). 38 of them fail on the original code. Coverage percentage was not measured. [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md)
+88 tests, 322 assertions, 0 failures, 0 skipped (PHPUnit 11). 38 of the first 75 fail on the original code, and 8 of the 13 F09 tests fail without the F09 fix. Coverage percentage was not measured. [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md)
 
 ## Run the tests safely
 ```bash

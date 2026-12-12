@@ -324,14 +324,14 @@ IDs (L1, L2, …) are referenced from the features above. Line numbers point to 
 | L13 | The RBAC tables (`roles`, `permissions` and their pivots) are never used for access decisions | `app/Models/User.php` (`hasRole`, `hasPermission`) | [Code] |
 | L14 | `NoteController@create` returns `notes.create`, which doesn't exist | `app/Http/Controllers/Web/NoteController.php` | [Code] (file listing; route not requested) |
 | L15 | `API\UserController@show` and `@assignRoles` have no routes | `app/Http/Controllers/API/UserController.php:81`, `:122`; `routes/api.php` | [Code] |
-| L16 | The `/api/test-pusher-*` routes need no login | `routes/api.php` | [Code] |
+| L16 | The `/api/test-pusher-*` routes need no login. **Partly resolved by F09 (`66426bb`):** `test-pusher-config` now answers 404 outside `local`; `test-pusher-direct` and `test-pusher-broadcast` are unchanged | `routes/api.php` | [Code] |
 | L17 | The `tasks` rate limiter (2/min) is defined, but no route uses it | `app/Providers/AppServiceProvider.php:32` | [Code] |
 | L18 | ~~A global scope eager-loads `tags` and `notes` on every task query~~ **Resolved** by F03 (`4c14c27`) | `app/Models/Task.php` | [Test: `TaskEagerLoadingTest`] |
 | L19 | ~~Foreign key columns have no indexes~~ **Resolved** by F05 (`5f5443e`) once the new migration is applied | `database/migrations/2026_12_12_120000_add_foreign_key_indexes.php` | [Test: `ForeignKeyIndexesTest`] |
 | L20 | Telescope's migration isn't in `database/migrations`. Without the table, every request logs `no such table: telescope_entries`; 21 such errors were logged before the table was created | `vendor/laravel/telescope/database/migrations` | [Runtime] |
 | L21 | Test coverage is minimal: two default `ExampleTest`s (both pass), only `UserFactory` (which doesn't set `role`), and no CI workflow | `tests/`, `database/factories/` | [Runtime] |
 | L22 | The two entry points disagree on assignment: the API lets only the owner assign users, while the web lets the owner or an admin | `API\TaskController@assignUsers`, `Web\TaskController@assignUsers` | [Code] |
-| L23 | `GET /test-mail` needs no login, and sends `VerifyEmailReminder` with the first user's data to a hard-coded test address | `routes/web.php:171` | [Code] |
+| L23 | ~~`GET /test-mail` needs no login~~ **Resolved by F09 (`66426bb`):** 404 outside `local`. In `local` it still needs no login and sends `VerifyEmailReminder` with the first user's data to a hard-coded test address | `routes/web.php:171` | [Code] |
 
 ## Unverified areas
 
