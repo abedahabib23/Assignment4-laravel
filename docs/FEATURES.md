@@ -44,9 +44,9 @@ The tables and foreign keys were checked in the SQLite schema **[Runtime]**:
 
 **Task model:**
 - `tasks` has `title`, `description`, `is_completed`, `user_id` and `deleted_at`. It has **no** `priority` or `due_date` columns.
-- `Task` uses `SoftDeletes`. A global scope in `Task::booted` eager-loads `tags` and `notes` on every task query **[Code]**.
+- `Task` uses `SoftDeletes`. The former global scope that eager-loaded `tags` and `notes` on every task query was removed (F03, commit `4c14c27`); controllers now call `with(...)` where the relations are rendered **[Code, Test]**.
 
-**Indexes:** `users.email`, `tags.name`, `roles.name` and `permissions.name` are unique. Nothing else has an index: not the foreign key columns of `tasks`, `notes`, `task_user`, `role_user` or `permission_role` **[Runtime]**.
+**Indexes:** `users.email`, `tags.name`, `roles.name` and `permissions.name` are unique. The foreign key columns of `tasks`, `notes`, `task_user`, `role_user`, `permission_role` and `tag_task.tag_id` are indexed by the migration `2026_12_12_120000_add_foreign_key_indexes.php` (F05, commit `5f5443e`; run `php artisan migrate` to apply it; query plans verified on SQLite only) **[Runtime, Test]**.
 
 **User model:** `User` has `roles()` and `assignedTasks()`. It has no relationship to the tasks it owns **[Code]**.
 
@@ -326,8 +326,8 @@ IDs (L1, L2, …) are referenced from the features above. Line numbers point to 
 | L15 | `API\UserController@show` and `@assignRoles` have no routes | `app/Http/Controllers/API/UserController.php:81`, `:122`; `routes/api.php` | [Code] |
 | L16 | The `/api/test-pusher-*` routes need no login | `routes/api.php` | [Code] |
 | L17 | The `tasks` rate limiter (2/min) is defined, but no route uses it | `app/Providers/AppServiceProvider.php:32` | [Code] |
-| L18 | A global scope eager-loads `tags` and `notes` on every task query, even when they aren't needed | `app/Models/Task.php:51` | [Code] |
-| L19 | Foreign key columns have no indexes: `tasks.user_id`, `notes.task_id`, `task_user`, `role_user`, `permission_role` | `database/migrations/*` | [Runtime] (schema) |
+| L18 | ~~A global scope eager-loads `tags` and `notes` on every task query~~ **Resolved** by F03 (`4c14c27`) | `app/Models/Task.php` | [Test: `TaskEagerLoadingTest`] |
+| L19 | ~~Foreign key columns have no indexes~~ **Resolved** by F05 (`5f5443e`) once the new migration is applied | `database/migrations/2026_12_12_120000_add_foreign_key_indexes.php` | [Test: `ForeignKeyIndexesTest`] |
 | L20 | Telescope's migration isn't in `database/migrations`. Without the table, every request logs `no such table: telescope_entries`; 21 such errors were logged before the table was created | `vendor/laravel/telescope/database/migrations` | [Runtime] |
 | L21 | Test coverage is minimal: two default `ExampleTest`s (both pass), only `UserFactory` (which doesn't set `role`), and no CI workflow | `tests/`, `database/factories/` | [Runtime] |
 | L22 | The two entry points disagree on assignment: the API lets only the owner assign users, while the web lets the owner or an admin | `API\TaskController@assignUsers`, `Web\TaskController@assignUsers` | [Code] |
@@ -345,3 +345,16 @@ These were never exercised at runtime, so the statements about them come from th
 - The email verification links.
 - The Swagger UI.
 - The Docker setup.
+
+## Changes after the optimization phase
+
+Verified by PHPUnit (75 tests) and an AFTER benchmark. Details: [IMPROVEMENTS.md](IMPROVEMENTS.md).
+
+| ID | Behaviour now | Commit |
+|---|---|---|
+| F01 | `/tasks` shows the correct Pending count (one aggregate query) | `e02c28f` |
+| F02 | `POST /api/tasks` returns HTTP 201 with the created task | `b22daf7` |
+| F04 | Customer dashboard loads at most 5 task models and uses an aggregate query | `fe3ad63` |
+| F06 | Admin dashboard statistics, timeline and top tags are computed in SQL | `4c0e4c3` |
+| F07 | `GET /api/tasks?tags=1,2` works (also `tags[]=`); invalid values give 422 | `3a89204` |
+| F08 | `POST /api/tasks` without a valid title gives 422; partial updates still work | `30c4f9b` |
